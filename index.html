@@ -1726,7 +1726,7 @@ function buildLocalReport() {
     strengths: pickStrengths(m, scores),
     weaknesses: pickWeaknesses(m, scores),
     moments: moments,
-    best: best ? { quote: best.msg.text, why: best.d > 0 ? "이 발화에서 연결(라포) 지수가 +" + best.d + " 올랐습니다. 상대가 반응한 지점입니다." : "가장 반응이 좋았던 발화입니다. 이 표현을 반복해 보세요." } : null,
+    best: (best && best.d > 0) ? { quote: best.msg.text, why: "이 발화에서 연결(라포) 지수가 +" + best.d + " 올랐습니다. 상대가 반응한 지점입니다." } : null,
     nextSteps: nextSteps,
     transcript: S.messages.map((x) => ({ role: x.role, text: x.text })),
     trend: [S.startConnection].concat(S.messages.filter((x) => x.role === "leader").map((x) => (x.meta && x.meta.conn != null ? x.meta.conn : S.connection)))
