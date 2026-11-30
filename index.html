@@ -1,0 +1,2537 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>U-ACE AI 코칭 시뮬레이터 | 휴먼코칭앤컨설팅</title>
+<meta name="description" content="U-ACE 코칭 모델 기반 리더십 코칭 실습 시뮬레이터. 시나리오 선택 → 실전 대화 + 연결 지수 → U-ACE 분석 리포트.">
+<meta name="theme-color" content="#25262B">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2325262B'/%3E%3Cpath d='M16 20v14a8 8 0 0 0 16 0V20' stroke='%23C8DD20' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M38 20v10a7 7 0 0 0 14 0V20' stroke='%233F8278' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   U-ACE AI 코칭 시뮬레이터 · 휴먼코칭앤컨설팅
+   Palette: lime #C8DD20 / charcoal #25262B / teal #3F8278
+            bg #F8F9F5 / card #FFFFFF
+   ============================================================ */
+:root{
+  --lime:#C8DD20;
+  --lime-soft:#EFF5C2;
+  --lime-deep:#8CA014;
+  --ink:#25262B;
+  --ink-2:#3A3B42;
+  --teal:#3F8278;
+  --teal-soft:#E7F0ED;
+  --bg:#F8F9F5;
+  --card:#FFFFFF;
+  --line:#E3E6DA;
+  --line-strong:#D3D8C6;
+  --muted:#6F7468;
+  --muted-2:#929888;
+  --warn:#C2603B;
+  --danger:#B3453B;
+  --radius:18px;
+  --radius-sm:12px;
+  --shadow-sm:0 1px 2px rgba(37,38,43,.05), 0 4px 14px rgba(37,38,43,.05);
+  --shadow-md:0 10px 30px rgba(37,38,43,.10);
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,"Consolas",monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.55;
+  letter-spacing:-.01em;
+  word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+}
+.bub,.sec p,.moment .better,.moment .quote,.ttl,.dsc{overflow-wrap:anywhere}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
+::selection{background:var(--lime);color:var(--ink)}
+:focus-visible{outline:3px solid rgba(63,130,120,.45);outline-offset:2px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:12px clamp(14px,3vw,28px);
+  background:rgba(37,38,43,.97);
+  color:#fff;
+  backdrop-filter:blur(8px);
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand .mark{
+  flex:none;display:grid;place-items:center;
+  width:38px;height:38px;border-radius:11px;
+  background:var(--lime);color:var(--ink);
+  font-weight:900;font-size:12px;letter-spacing:-.03em;
+  line-height:1;
+}
+.brand .bt{min-width:0;line-height:1.25}
+.brand .bt b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .bt span{display:block;font-size:11px;color:#B9BDAF;letter-spacing:.02em}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.mode-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:700;color:#25262B;
+  background:var(--lime);border-radius:999px;padding:5px 11px;
+  white-space:nowrap;
+}
+.mode-chip .dot{width:6px;height:6px;border-radius:50%;background:#25262B}
+.mode-chip.ghost{background:rgba(255,255,255,.12);color:#E9ECDF}
+.mode-chip.ghost .dot{background:var(--lime)}
+.mode-chip .m-short{display:none}
+.icon-btn{
+  width:38px;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);color:#fff;font-size:17px;line-height:1;
+  display:grid;place-items:center;transition:.15s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- layout ---------- */
+.screen{display:none;max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,30px) clamp(14px,3vw,28px) 60px}
+.screen.active{display:block}
+.hero{
+  position:relative;overflow:hidden;
+  background:var(--ink);color:#fff;border-radius:26px;
+  padding:clamp(24px,4vw,44px);
+  margin-bottom:22px;
+}
+.hero:before{
+  content:"";position:absolute;inset:auto -80px -120px auto;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(200,221,32,.22), rgba(200,221,32,0) 62%);
+}
+.hero:after{
+  content:"";position:absolute;right:-40px;top:-90px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(63,130,120,.30), rgba(63,130,120,0) 65%);
+}
+.hero .eyebrow{
+  position:relative;display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--lime);
+  margin-bottom:12px;
+}
+.hero .eyebrow:before{content:"";width:22px;height:2px;background:var(--lime);display:inline-block}
+.hero h1{
+  position:relative;margin:0 0 10px;
+  font-size:clamp(26px,4.4vw,44px);line-height:1.17;letter-spacing:-.035em;font-weight:900;
+}
+.hero h1 .hl{
+  background:linear-gradient(transparent 62%, rgba(200,221,32,.55) 62%);
+  padding:0 2px;
+}
+.hero p{position:relative;margin:0;max-width:640px;color:#C9CDBF;font-size:clamp(13.5px,1.6vw,15.5px)}
+.hero .model-line{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero .model-line .m{
+  display:inline-flex;align-items:center;gap:8px;
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  padding:6px 13px 6px 7px;font-size:12.5px;color:#E6E9DC;background:rgba(255,255,255,.045);
+}
+.hero .model-line .m b{
+  display:grid;place-items:center;width:22px;height:22px;border-radius:50%;
+  background:var(--lime);color:var(--ink);font-size:11.5px;font-weight:900;
+}
+.hero .model-line .m:nth-child(2) b{background:#7AB5AA}
+.hero .model-line .m:nth-child(3) b{background:#E9ECDF}
+.hero .model-line .m:nth-child(4) b{background:#A9BE24}
+
+/* ---------- setup ---------- */
+.setup-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:clamp(16px,2.4vw,24px);box-shadow:var(--shadow-sm);
+}
+.panel h2{margin:0 0 4px;font-size:17px;letter-spacing:-.025em;font-weight:800;display:flex;align-items:center;gap:9px}
+.panel h2 .n{
+  display:grid;place-items:center;width:22px;height:22px;border-radius:7px;
+  background:var(--ink);color:var(--lime);font-size:11.5px;font-weight:900;
+}
+.panel .sub{margin:0 0 16px;color:var(--muted);font-size:12.5px}
+.cases{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.case{
+  position:relative;text-align:left;background:#fff;
+  border:1.5px solid var(--line);border-radius:15px;padding:15px 15px 14px;
+  transition:.16s ease;display:flex;flex-direction:column;gap:6px;min-height:120px;
+}
+.case:hover{border-color:var(--line-strong);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.case .tag{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:var(--teal)}
+.case .ttl{font-size:14.5px;font-weight:800;letter-spacing:-.02em;line-height:1.35}
+.case .dsc{font-size:11.8px;color:var(--muted);line-height:1.5}
+.case .ic{font-size:19px;line-height:1}
+.case[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--lime)}
+.case[aria-pressed="true"]:after{
+  content:"✓";position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;
+  background:var(--ink);color:var(--lime);font-size:11px;font-weight:900;display:grid;place-items:center;
+}
+.case.custom{flex-direction:column;align-items:flex-start;gap:6px;min-height:120px;padding:15px 15px 14px}
+.case.custom .dsc{margin-left:0;text-align:left}
+
+.custom-form{display:none;margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);border:1px dashed var(--line-strong)}
+.custom-form.on{display:block}
+.field{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.field:last-child{margin-bottom:0}
+.field label{font-size:11.5px;font-weight:800;color:var(--ink-2);letter-spacing:.01em}
+.field input,.field textarea,.field select{
+  border:1px solid var(--line-strong);border-radius:10px;background:#fff;
+  padding:9px 11px;font-size:14px;width:100%;transition:.15s;
+}
+.field textarea{resize:vertical;min-height:64px;line-height:1.5}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,130,120,.14)}
+.field .hint{font-size:11px;color:var(--muted-2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.brief{margin-top:16px;border-radius:14px;background:var(--bg);border:1px solid var(--line);padding:14px}
+.brief .bh{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:900;letter-spacing:.12em;color:var(--teal);margin-bottom:8px}
+.brief .bh:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime-deep)}
+.brief p{margin:0 0 10px;font-size:12.8px;color:var(--ink-2);line-height:1.62}
+.brief p:last-child{margin-bottom:0}
+.brief .mission{background:#fff;border:1px solid var(--line);border-left:3px solid var(--lime);border-radius:8px;padding:10px 12px;font-size:12.5px}
+.brief .mission b{color:var(--ink)}
+.brief ul{margin:8px 0 0;padding-left:16px;font-size:12.2px;color:var(--muted)}
+.brief ul li{margin:3px 0}
+.brief .empty{font-size:12.5px;color:var(--muted-2);text-align:center;padding:16px 0}
+.brief .ph{font-size:12.4px;color:var(--ink-2)}
+.brief .ph b{color:var(--ink)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:1px solid transparent;border-radius:12px;padding:11px 18px;
+  font-size:14px;font-weight:800;letter-spacing:-.01em;transition:.15s;text-decoration:none;
+}
+.btn.primary{background:var(--ink);color:#fff}
+.btn.primary:hover{background:#000}
+.btn.lime{background:var(--lime);color:var(--ink)}
+.btn.lime:hover{filter:brightness(.96)}
+.btn.ghost{background:#fff;border-color:var(--line-strong);color:var(--ink)}
+.btn.ghost:hover{background:var(--bg)}
+.btn.small{padding:8px 13px;font-size:12.5px;border-radius:10px}
+.btn.block{width:100%}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn .k{font-size:15px}
+.start-wrap{margin-top:16px}
+.start-note{margin-top:9px;font-size:11.5px;color:var(--muted-2);text-align:center;line-height:1.5}
+
+.resume-banner{
+  display:none;align-items:center;gap:12px;flex-wrap:wrap;
+  background:var(--lime-soft);border:1px solid #DCE79A;border-radius:14px;
+  padding:12px 14px;margin-bottom:18px;font-size:13px;
+}
+.resume-banner.on{display:flex}
+.resume-banner b{font-weight:800}
+.resume-banner .sp{margin-left:auto;display:flex;gap:8px}
+
+/* ---------- simulation ---------- */
+.sim-shell{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:18px;align-items:start}
+.chat-col{min-width:0;display:flex;flex-direction:column;gap:12px}
+.dash{
+  background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;align-items:center;
+  box-shadow:var(--shadow-sm);
+}
+.dash .who{font-size:11.5px;color:#AEB3A2;display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}
+.dash .who b{color:#fff;font-size:12.5px}
+.dash .who .sep{opacity:.4}
+.gauge-row{display:flex;align-items:center;gap:12px}
+.gauge{position:relative;flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;min-width:110px}
+.gauge .fill{
+  position:absolute;inset:0 auto 0 0;width:50%;border-radius:99px;
+  background:linear-gradient(90deg,#3F8278,#9DBF2A 62%,#C8DD20);
+  transition:width .55s cubic-bezier(.22,.9,.3,1);
+}
+.gauge .fill.low{background:linear-gradient(90deg,#B3453B,#C2603B)}
+.gauge .fill.mid{background:linear-gradient(90deg,#C2603B,#B6C33C)}
+.gauge-val{font-size:22px;font-weight:900;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.gauge-val small{font-size:10.5px;font-weight:700;color:#AEB3A2;margin-left:1px}
+.gauge-label{font-size:10.5px;color:#AEB3A2;font-weight:700;letter-spacing:.04em;white-space:nowrap}
+.stages{display:flex;gap:5px}
+.stage-b{
+  display:grid;place-items:center;width:30px;height:30px;border-radius:9px;
+  font-size:12.5px;font-weight:900;color:#8C9183;background:rgba(255,255,255,.08);
+  border:1px solid transparent;transition:.25s;
+}
+.stage-b.on{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.stage-b.past{color:#DDE3C9;background:rgba(200,221,32,.16)}
+.stage-b.cur{box-shadow:0 0 0 3px rgba(200,221,32,.28)}
+.dash .meta{font-size:11px;color:#AEB3A2;text-align:right;white-space:nowrap}
+.dash .meta b{color:#fff}
+
+.chat-card{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-sm);
+}
+.chat-head{
+  display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line);
+  background:#FCFDF8;
+}
+.chat-head .av{
+  width:34px;height:34px;border-radius:10px;background:var(--teal-soft);color:var(--teal);
+  display:grid;place-items:center;font-weight:900;font-size:13px;flex:none;
+}
+.chat-head .nm{font-size:13px;font-weight:800;line-height:1.3}
+.chat-head .rl{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-head > div:nth-child(2){min-width:0;flex:1}
+.chat-head .tools{margin-left:auto;display:flex;gap:6px}
+.chip-btn{
+  border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;
+  font-size:11.5px;font-weight:700;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;
+}
+.chip-btn:hover{background:var(--bg)}
+.chip-btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chat-log{
+  padding:16px 15px 8px;height:clamp(320px,46vh,520px);overflow-y:auto;scroll-behavior:smooth;
+  display:flex;flex-direction:column;gap:11px;background:
+    radial-gradient(circle at 100% 0%, rgba(200,221,32,.07), transparent 42%),
+    linear-gradient(#fff,#FCFDF8);
+}
+.msg{display:flex;gap:8px;max-width:88%;animation:pop .25s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg .av{
+  flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+  font-size:11px;font-weight:900;margin-top:2px;
+}
+.msg.persona{align-self:flex-start}
+.msg.persona .av{background:var(--teal-soft);color:var(--teal)}
+.msg.leader{align-self:flex-end;flex-direction:row-reverse}
+.msg.leader .av{background:var(--ink);color:var(--lime)}
+.bub{
+  padding:10px 13px;border-radius:14px;font-size:13.6px;line-height:1.62;
+  white-space:pre-wrap;word-break:break-word;
+}
+.msg.persona .bub{background:#fff;border:1px solid var(--line);border-top-left-radius:5px}
+.msg.leader .bub{background:var(--teal);color:#fff;border-top-right-radius:5px}
+.msg .mt{
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  font-size:10px;color:var(--muted-2);margin-top:4px;
+}
+.msg.leader .mt{justify-content:flex-end}
+.tag-s{
+  display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:1px 6px;
+  font-size:9.5px;font-weight:800;letter-spacing:.04em;
+  background:var(--bg);border:1px solid var(--line);color:var(--muted);
+}
+.tag-s.u{background:var(--lime-soft);border-color:#DCE79A;color:#5D6B0C}
+.tag-s.a{background:var(--teal-soft);border-color:#C7DCD6;color:#2F665E}
+.tag-s.dn{background:#FBEDE9;border-color:#EFD2C8;color:var(--warn)}
+.tag-s.up{background:#EEF6E3;border-color:#D6E6BC;color:#4F6B14}
+.typing{display:inline-flex;gap:4px;align-items:center;padding:12px 14px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted-2);display:block;animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+.sys-note{
+  align-self:center;text-align:center;font-size:11.5px;color:var(--muted-2);
+  background:var(--bg);border:1px dashed var(--line-strong);border-radius:999px;padding:6px 14px;
+  max-width:92%;line-height:1.5;
+}
+
+.composer{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;border-top:1px solid var(--line);background:#fff}
+.mic{
+  flex:none;width:44px;height:44px;border-radius:13px;border:1px solid var(--line-strong);
+  background:#fff;font-size:18px;display:grid;place-items:center;transition:.15s;
+}
+.mic:hover{background:var(--bg)}
+.mic.rec{background:var(--lime);border-color:var(--lime);animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(200,221,32,.7)}70%{box-shadow:0 0 0 12px rgba(200,221,32,0)}100%{box-shadow:0 0 0 0 rgba(200,221,32,0)}}
+.composer textarea{
+  flex:1;min-height:44px;max-height:132px;resize:none;border:1px solid var(--line-strong);
+  border-radius:13px;padding:11px 13px;line-height:1.5;font-size:14px;background:#fff;
+  transition:.15s;
+}
+.composer textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(63,130,120,.13)}
+.send{
+  flex:none;height:44px;border-radius:13px;padding:0 18px;border:0;background:var(--ink);color:#fff;
+  font-weight:800;font-size:13.5px;display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.send:hover{background:#000}
+.send:disabled{opacity:.4}
+.subline{display:flex;gap:10px;align-items:center;padding:0 14px 10px;background:#fff;font-size:11px;color:var(--muted-2);flex-wrap:wrap}
+.subline .hintbtn{border:0;background:none;color:var(--teal);font-weight:800;font-size:11px;padding:0;text-decoration:underline;text-underline-offset:2px}
+.hintbox{
+  display:none;margin:0 12px 12px;padding:11px 13px;border-radius:12px;
+  background:var(--lime-soft);border:1px solid #DCE79A;font-size:12.5px;line-height:1.6;
+}
+.hintbox.on{display:block}
+.hintbox b{display:block;font-size:10.5px;letter-spacing:.1em;color:#5D6B0C;margin-bottom:4px}
+
+/* cheat sheet */
+.cheat{
+  position:sticky;top:74px;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;overflow:hidden;box-shadow:var(--shadow-sm);max-height:calc(100vh - 96px);
+  display:flex;flex-direction:column;
+}
+.cheat-head{
+  display:flex;align-items:center;gap:8px;padding:13px 15px;background:var(--ink);color:#fff;
+}
+.cheat-head b{font-size:13px}
+.cheat-head span{font-size:10.5px;color:#AEB3A2}
+.cheat-head .x{display:none;margin-left:auto;border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:8px;width:26px;height:26px}
+.cheat-body{overflow-y:auto;padding:6px 8px 12px}
+.acc{border-radius:12px;overflow:hidden;margin:4px 0}
+.acc-h{
+  width:100%;display:flex;align-items:center;gap:9px;border:0;background:none;padding:10px 8px;
+  text-align:left;border-radius:10px;
+}
+.acc-h:hover{background:var(--bg)}
+.acc-h .L{
+  flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;
+  font-weight:900;font-size:12.5px;background:var(--bg);color:var(--ink);
+}
+.acc.u .acc-h .L{background:var(--lime)}
+.acc.a .acc-h .L{background:var(--teal);color:#fff}
+.acc.c .acc-h .L{background:var(--ink);color:#fff}
+.acc.e .acc-h .L{background:#8CA014;color:#fff}
+.acc-h .tt{font-size:12.5px;font-weight:800;line-height:1.3}
+.acc-h .tt small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.acc-h .ar{margin-left:auto;font-size:10px;color:var(--muted-2);transition:.2s}
+.acc.open .acc-h .ar{transform:rotate(180deg)}
+.acc-b{display:none;padding:2px 10px 12px 43px}
+.acc.open .acc-b{display:block}
+.acc-b .pp{font-size:11.5px;color:var(--ink-2);line-height:1.55;margin:0 0 8px}
+.acc-b .ql{font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--muted-2);margin:9px 0 4px}
+.acc-b ul{margin:0;padding:0;list-style:none}
+.acc-b li{
+  font-size:11.8px;line-height:1.55;color:var(--ink-2);padding:5px 0 5px 12px;position:relative;
+  border-bottom:1px dashed var(--line);
+}
+.acc-b li:last-child{border-bottom:0}
+.acc-b li:before{content:"";position:absolute;left:0;top:11px;width:4px;height:4px;border-radius:50%;background:var(--lime-deep)}
+.acc-b .avoid{margin-top:9px;background:#FBEDE9;border-radius:8px;padding:8px 10px;font-size:11px;color:#8B4A32;line-height:1.5}
+.acc-b .avoid b{color:#7A3A24}
+
+/* mobile cheat toggle */
+.cheat-fab{display:none}
+
+/* ---------- report ---------- */
+.report-wrap{max-width:960px;margin:0 auto}
+.report{
+  background:#fff;border:1px solid var(--line);border-radius:22px;
+  padding:clamp(20px,4vw,44px);box-shadow:var(--shadow-md);
+}
+.rep-top{display:flex;align-items:flex-start;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:22px}
+.rep-top .lg{flex:none;width:44px;height:44px;border-radius:12px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-weight:900;font-size:12px}
+.rep-top .tt{min-width:0}
+.rep-top h2{margin:0;font-size:clamp(20px,3vw,27px);letter-spacing:-.035em;font-weight:900;line-height:1.2}
+.rep-top .sm{font-size:11.5px;color:var(--muted);margin-top:4px}
+.rep-top .stamp{margin-left:auto;text-align:right;font-size:10.5px;color:var(--muted);line-height:1.6;flex:none}
+.rep-top .stamp b{display:block;font-size:12px;color:var(--ink)}
+
+.rep-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:22px}
+.rep-meta div{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:9px 11px;min-width:0}
+.rep-meta dt{font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted-2);margin:0 0 2px}
+.rep-meta dd{margin:0;font-size:12.5px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.sec{margin:0 0 22px}
+.sec-h{display:flex;align-items:center;gap:9px;margin:0 0 11px}
+.sec-h .no{
+  flex:none;display:grid;place-items:center;width:23px;height:23px;border-radius:7px;
+  background:var(--lime);color:var(--ink);font-size:11px;font-weight:900;
+}
+.sec-h h3{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.025em}
+.sec-h .en{margin-left:auto;font-size:9.5px;font-weight:800;letter-spacing:.16em;color:var(--muted-2)}
+.sec p{margin:0 0 8px;font-size:13.2px;line-height:1.72;color:var(--ink-2)}
+.sec p:last-child{margin-bottom:0}
+
+.score-hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px}
+.score-hero .big{text-align:center;padding-right:16px;border-right:1px solid var(--line-strong)}
+.score-hero .big b{display:block;font-size:44px;line-height:1;font-weight:900;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.score-hero .big span{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted);margin-top:5px}
+.score-hero .big .delta{font-size:11.5px;font-weight:800;margin-top:6px;display:inline-block;border-radius:99px;padding:2px 8px}
+.delta.up{background:#E7F2D4;color:#4F6B14}
+.delta.dn{background:#FBEDE9;color:#9A4630}
+.delta.eq{background:#EDEEE7;color:var(--muted)}
+.score-hero .txt{font-size:12.8px;line-height:1.65;color:var(--ink-2);min-width:0}
+
+.trend{margin-top:12px}
+.trend svg{display:block;width:100%;height:84px;overflow:visible}
+.trend .axis{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted-2);margin-top:2px}
+.trend .cap{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+.scores{display:flex;flex-direction:column;gap:10px}
+.sc{display:grid;grid-template-columns:112px 1fr 42px;gap:11px;align-items:center}
+.sc .nm{font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
+.sc .nm i{font-style:normal;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:10.5px;font-weight:900;background:var(--lime);color:var(--ink)}
+.sc.a .nm i{background:var(--teal);color:#fff}
+.sc.c .nm i{background:var(--ink);color:#fff}
+.sc.e .nm i{background:#8CA014;color:#fff}
+.sc .bar{height:9px;border-radius:99px;background:#EDEFE5;overflow:hidden}
+.sc .bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3F8278,#8CA014 70%,#C8DD20);width:0;transition:width 1s cubic-bezier(.2,.8,.3,1)}
+.sc .val{font-size:13px;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.sc .note{grid-column:2/4;font-size:11.3px;color:var(--muted);margin-top:-4px;line-height:1.5}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:12px 13px}
+.stat .lb{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--muted-2);margin-bottom:6px}
+.stat .vv{font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.stat .vv small{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:0}
+.stat .dsc{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.5}
+.split{display:flex;height:7px;border-radius:99px;overflow:hidden;background:#E6E9DB;margin-top:7px}
+.split i{display:block;height:100%}
+.split .o{background:var(--teal)}
+.split .c{background:#C6CCB4}
+.wordchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.wc{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:2px 8px;font-size:11px;color:var(--ink-2)}
+.wc b{font-size:10px;color:var(--teal);font-weight:900}
+.wc.neg{background:#FBEDE9;border-color:#EFD2C8;color:#8B4A32}
+.wc.neg b{color:#9A4630}
+
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.listcard{border:1px solid var(--line);border-radius:13px;padding:13px 14px;background:#fff}
+.listcard.good{background:linear-gradient(#FCFDF6,#fff);border-color:#DCE5BE}
+.listcard.bad{background:linear-gradient(#FEFAF8,#fff);border-color:#EEDDD5}
+.listcard h4{margin:0 0 8px;font-size:11.5px;font-weight:900;letter-spacing:.04em;display:flex;items:center;gap:6px}
+.listcard h4 .ic{font-size:13px}
+.listcard ol,.listcard ul{margin:0;padding-left:17px}
+.listcard li{font-size:12.3px;line-height:1.6;color:var(--ink-2);margin:5px 0}
+
+.moment{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:9px;background:#fff;break-inside:avoid}
+.moment:last-child{margin-bottom:0}
+.moment .qh{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:900;letter-spacing:.1em;color:var(--muted-2);margin-bottom:7px}
+.moment .qh .bdg{background:#FBEDE9;color:#9A4630;border-radius:5px;padding:1px 6px;letter-spacing:.04em}
+.moment .quote{
+  border-left:3px solid var(--line-strong);padding:6px 0 6px 11px;margin:0 0 9px;
+  font-size:12.8px;color:var(--muted);line-height:1.6;font-style:normal;
+}
+.moment .why{font-size:11.8px;color:var(--ink-2);line-height:1.6;margin:0 0 8px}
+.moment .why b{color:var(--warn)}
+.moment .better{background:var(--lime-soft);border:1px solid #DCE79A;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.65}
+.moment .better b{display:block;font-size:9.5px;letter-spacing:.12em;color:#5D6B0C;margin-bottom:3px}
+.moment.best .qh .bdg{background:var(--lime-soft);color:#5D6B0C}
+.moment.best .better{background:#fff;border-color:var(--line)}
+
+.next{display:flex;flex-direction:column;gap:7px}
+.next .it{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.next .it .n{flex:none;width:19px;height:19px;border-radius:6px;background:var(--ink);color:var(--lime);display:grid;place-items:center;font-size:10px;font-weight:900;margin-top:1px}
+.next .it p{margin:0;font-size:12.4px;line-height:1.6}
+
+.rep-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.rep-actions .btn{flex:0 0 auto}
+.rep-actions .grow{flex:1}
+.submit-state{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:10px}
+.submit-state.ok{color:var(--teal)}
+.submit-state.err{color:var(--danger)}
+.rep-foot{margin-top:22px;padding-top:13px;border-top:1px solid var(--line);font-size:10px;color:var(--muted-2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .veil{position:absolute;inset:0;background:rgba(20,21,24,.55);backdrop-filter:blur(3px)}
+.modal .box{
+  position:relative;background:#fff;border-radius:20px;width:min(560px,100%);
+  max-height:92vh;overflow-y:auto;box-shadow:0 30px 70px rgba(0,0,0,.35);
+}
+.modal .mh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;border-radius:20px 20px 0 0;z-index:2}
+.modal .mh h3{margin:0;font-size:16px;font-weight:900;letter-spacing:-.03em}
+.modal .mh .x{margin-left:auto;border:0;background:var(--bg);width:30px;height:30px;border-radius:9px;font-size:15px}
+.modal .mb{padding:18px}
+.modal .mf{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:0;background:#fff;border-radius:0 0 20px 20px}
+
+.mode-pick{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.mode-opt{
+  display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:13px;padding:12px 13px;
+  background:#fff;text-align:left;transition:.15s;
+}
+.mode-opt:hover{border-color:var(--line-strong)}
+.mode-opt[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 3px var(--lime)}
+.mode-opt .rad{flex:none;width:17px;height:17px;border-radius:50%;border:2px solid var(--line-strong);margin-top:2px;position:relative}
+.mode-opt[aria-pressed="true"] .rad{border-color:var(--ink)}
+.mode-opt[aria-pressed="true"] .rad:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--lime);border:1px solid var(--ink)}
+.mode-opt .tt{font-size:13px;font-weight:800;line-height:1.35}
+.mode-opt .tt small{display:block;font-size:11.2px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:2px}
+.cfgbox{display:none;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:12px;margin-bottom:14px}
+.cfgbox.on{display:block}
+.cfgbox .field:last-child{margin-bottom:0}
+.cfg-note{font-size:10.8px;color:var(--muted);line-height:1.55;margin-top:2px}
+.cfg-note a{color:var(--teal)}
+.switch-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px}
+.switch-row:first-of-type{border-top:0}
+.switch-row .sp{margin-left:auto}
+.sw{position:relative;width:42px;height:24px;border-radius:99px;background:#D9DDCE;border:0;transition:.18s;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sw[aria-pressed="true"]{background:var(--teal)}
+.sw[aria-pressed="true"]:after{left:21px}
+.hr{height:1px;background:var(--line);margin:14px 0}
+.mini-help{font-size:11.5px;color:var(--muted);line-height:1.6}
+.mini-help b{color:var(--ink-2)}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);z-index:100;
+  display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+}
+.toast{
+  background:var(--ink);color:#fff;border-radius:12px;padding:10px 16px;font-size:12.5px;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.25s;
+  max-width:min(90vw,460px);text-align:center;line-height:1.45;
+}
+.toast.on{opacity:1;transform:none}
+.toast.good{background:var(--teal)}
+.toast.bad{background:var(--danger)}
+
+/* restore banner */
+.save-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--teal);margin-right:5px}
+
+/* ---------- responsive ---------- */
+@media(max-width:1040px){
+  .sim-shell{grid-template-columns:1fr}
+  .cheat{
+    position:fixed;inset:auto 0 0 0;top:auto;z-index:60;max-height:82vh;border-radius:18px 18px 0 0;
+    transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);box-shadow:0 -10px 40px rgba(0,0,0,.25);
+  }
+  .cheat.open{transform:none}
+  .cheat-head .x{display:grid;place-items:center}
+  .cheat-fab{
+    display:inline-flex;align-items:center;gap:6px;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));
+    z-index:55;background:var(--ink);color:#fff;border:0;border-radius:999px;padding:11px 16px;
+    font-size:12.5px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);
+  }
+  .cheat-fab b{color:var(--lime)}
+  #cheatVeil{position:fixed;inset:0;background:rgba(20,21,24,.45);z-index:58;display:none}
+  #cheatVeil.on{display:block}
+  .chat-log{height:clamp(300px,52vh,540px)}
+}
+@media(min-width:1041px){
+  #btnCheatMobile{display:none}
+}
+@media(max-width:860px){
+  .setup-grid{grid-template-columns:1fr}
+  .rep-meta{grid-template-columns:1fr 1fr}
+  .cols{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .topbar{padding:10px 14px}
+  .brand .bt b{font-size:13px}
+  .brand .bt span{display:none}
+  .brand .mark{width:34px;height:34px}
+  #modeChip .m-long{display:none}
+  #modeChip .m-short{display:inline}
+  .mode-chip{font-size:11px;padding:4px 9px}
+  .icon-btn{width:34px;height:34px}
+  .dash .who #dashTurn,.dash .who .sep{display:none}
+  .chat-head .tools .chip-btn span{display:none}
+  .chat-head .tools .chip-btn{padding:6px 8px}
+  .rep-meta dd{white-space:normal;font-size:12px}
+  .hero{border-radius:20px;padding:22px 18px}
+  .hero .model-line .m{font-size:11.5px;padding:5px 10px 5px 6px}
+  .cases{grid-template-columns:1fr}
+  .case.custom{flex-wrap:wrap}
+  .case.custom .dsc{margin-left:0;text-align:left}
+  .dash{padding:12px 13px;gap:8px 10px}
+  .gauge-row .gauge-label{display:none}
+  .gauge-val small{display:none}
+  .gauge{min-width:70px}
+  .gauge-val{font-size:20px}
+  .dash .meta{display:none}
+  .chat-log{height:clamp(300px,50vh,460px);padding:12px 11px 6px}
+  .msg{max-width:94%}
+  .bub{font-size:13px}
+  .composer{padding:8px}
+  .composer textarea{font-size:16px;padding:10px 11px;height:46px} /* 16px prevents iOS zoom */
+  .mic{width:40px;height:40px;border-radius:11px}
+  .send{padding:0 13px;height:40px;font-size:12.5px}
+  .report{border-radius:16px;padding:18px 15px}
+  .score-hero{grid-template-columns:1fr;gap:10px}
+  .score-hero .big{border-right:0;border-bottom:1px solid var(--line-strong);padding:0 0 10px;display:flex;align-items:baseline;gap:10px;justify-content:center;flex-wrap:wrap}
+  .score-hero .big b{font-size:34px}
+  .score-hero .big span{margin-top:0}
+  .sc{grid-template-columns:96px 1fr 38px;gap:8px}
+  .sc .nm{font-size:11px}
+  .rep-actions .btn{flex:1 1 46%}
+  .modal .box{max-height:94vh;border-radius:16px}
+  .rep-top{flex-wrap:wrap}
+  .rep-top .stamp{margin-left:0;text-align:left}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:13mm 12mm}
+  html,body{background:#fff!important}
+  body{font-size:10.5pt}
+  .topbar,.cheat,.cheat-fab,#cheatVeil,.rep-actions,.submit-state,.modal,#toast,.composer,.subline,.hintbox,
+  .chat-card,.dash,.hero{display:none!important}
+  .screen{display:none!important;padding:0;max-width:none}
+  #screen-report{display:block!important}
+  .report-wrap{max-width:none}
+  .report{box-shadow:none;border:0;border-radius:0;padding:0}
+  .rep-top{border-bottom:1.5pt solid #25262B}
+  .rep-top .stamp{font-size:8pt}
+  .sec{break-inside:auto;margin-bottom:14pt}
+  .score-hero,.moment,.listcard,.stat,.rep-meta div,.next .it{break-inside:avoid}
+  .sec-h h3{font-size:12pt}
+  .sec p,.listcard li,.moment .why,.moment .better{font-size:9.6pt;line-height:1.55}
+  .rep-meta{gap:6px}
+  .rep-foot{font-size:7.6pt}
+  .trend svg{height:70px}
+  .sec-h .en{display:none}
+  .report{width:100%;padding:0 2px}
+  .stats{grid-template-columns:1fr 1fr!important}
+  .cols{grid-template-columns:1fr 1fr!important}
+  .sc{padding-right:4px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">U·A<br>C·E</div>
+    <div class="bt">
+      <b>U-ACE AI 코칭 시뮬레이터</b>
+      <span>휴먼코칭앤컨설팅 · Coaching Practice Lab</span>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="mode-chip ghost" id="modeChip"><span class="dot"></span><span class="m-long" id="modeChipLong">체험 데모 모드</span><span class="m-short">데모</span></span>
+    <button class="icon-btn" id="btnSettings" title="설정" aria-label="설정">⚙</button>
+  </div>
+</header>
+
+<!-- ================= STEP 1 ================= -->
+<main class="screen active" id="screen-setup">
+  <div class="resume-banner" id="resumeBanner">
+    <span>💾 저장된 실습이 있습니다. <b id="resumeWho"></b></span>
+    <span class="sp">
+      <button class="btn ghost small" id="btnResume">이어서 하기</button>
+      <button class="btn ghost small" id="btnDiscard">새로 시작</button>
+    </span>
+  </div>
+
+  <section class="hero">
+    <div class="eyebrow">U-ACE COACHING SIMULATOR</div>
+    <h1>말하기 전에 <span class="hl">연결</span>을 먼저.<br>연습은 여기서, 변화는 현장에서.</h1>
+    <p>실제 면담처럼 대화하고, 연결 지수와 U-ACE 4단계가 실시간으로 반응합니다. 끝나면 강점·보완점·모범 대사까지 담긴 분석 리포트를 받습니다.</p>
+    <div class="model-line">
+      <span class="m"><b>U</b> 연결 · 심리적 안전감</span>
+      <span class="m"><b>A</b> 알아차림 · 질문</span>
+      <span class="m"><b>C</b> 선택 · 자기주도</span>
+      <span class="m"><b>E</b> 실행 · 첫 약속</span>
+    </div>
+  </section>
+
+  <div class="setup-grid">
+    <section class="panel">
+      <h2><span class="n">1</span> 실습 시나리오 선택</h2>
+      <p class="sub">오늘 만날 팀원과 가장 비슷한 상황을 고르세요. 4번은 직접 설정할 수 있습니다.</p>
+      <div class="cases" id="caseGrid" role="group" aria-label="시나리오 선택"></div>
+
+      <div class="custom-form" id="customForm">
+        <div class="row2">
+          <div class="field">
+            <label for="cName">직원 이름 (선택)</label>
+            <input id="cName" maxlength="20" placeholder="예: 김민수">
+          </div>
+          <div class="field">
+            <label for="cRole">직급·연차</label>
+            <input id="cRole" maxlength="30" placeholder="예: 4년 차 대리">
+          </div>
+        </div>
+        <div class="field">
+          <label for="cTrait">성향·태도</label>
+          <input id="cTrait" maxlength="60" placeholder="예: 조용하고 말수가 적으며, 지적을 두려워함">
+        </div>
+        <div class="field">
+          <label for="cSit">현재 상황 <span class="hint">— 구체적일수록 페르소나가 살아납니다</span></label>
+          <textarea id="cSit" maxlength="400" placeholder="예: 최근 2개월 동안 팀 회의에서 거의 발언하지 않고, 맡은 일은 마감 직전에야 제출한다. 동료에게 도움을 요청하지 않는다."></textarea>
+        </div>
+        <div class="field">
+          <label for="cGoal">이번 면담에서 내가 원하는 것</label>
+          <input id="cGoal" maxlength="80" placeholder="예: 무슨 일이 있는지 알고, 본인이 말할 수 있게 돕기">
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <h2><span class="n">2</span> 교육생 정보</h2>
+      <p class="sub">리포트와 제출 기록에 표시되는 정보입니다.</p>
+      <div class="row2">
+        <div class="field">
+          <label for="tnName">이름</label>
+          <input id="tnName" maxlength="20" placeholder="예: 이지현">
+        </div>
+        <div class="field">
+          <label for="tnOrg">소속 / 과정</label>
+          <input id="tnOrg" maxlength="40" placeholder="예: OO기업 리더과정">
+        </div>
+      </div>
+
+      <div class="brief" id="briefBox">
+        <div class="empty">시나리오를 선택하면<br>브리핑과 코칭 팁이 나타납니다.</div>
+      </div>
+
+      <div class="start-wrap">
+        <button class="btn primary block" id="btnStart">실습 시작 <span class="k">→</span></button>
+        <p class="start-note" id="startNote">체험 데모 모드 — API 키 없이 전체 흐름을 실행합니다.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- ================= STEP 2 ================= -->
+<main class="screen" id="screen-chat">
+  <div class="sim-shell">
+    <div class="chat-col">
+      <div class="dash">
+        <div>
+          <div class="who"><span>👤</span><b id="dashWho">김도현 대리</b><span class="sep">·</span><span id="dashScn">무기력 · 번아웃</span><span class="sep">·</span><span id="dashTurn">0턴</span></div>
+          <div class="gauge-row">
+            <span class="gauge-label">연결 지수</span>
+            <div class="gauge"><div class="fill" id="gaugeFill"></div></div>
+            <span class="gauge-val"><span id="gaugeNum">50</span><small>/100</small></span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end">
+          <div class="stages" id="stageBadges" aria-label="U-ACE 단계">
+            <span class="stage-b" data-s="0">U</span>
+            <span class="stage-b" data-s="1">A</span>
+            <span class="stage-b" data-s="2">C</span>
+            <span class="stage-b" data-s="3">E</span>
+          </div>
+          <div class="meta">현재 단계 추정 <b id="dashStage">U · 연결</b></div>
+        </div>
+      </div>
+
+      <div class="chat-card">
+        <div class="chat-head">
+          <div class="av" id="chatAv">김</div>
+          <div>
+            <div class="nm" id="chatName">김도현 대리</div>
+            <div class="rl" id="chatRole">5년 차 대리 · 무기력/번아웃</div>
+          </div>
+          <div class="tools">
+            <button class="chip-btn" id="btnTts" title="상대방 말을 소리로 듣기">🔊 <span>소리</span></button>
+            <button class="chip-btn" id="btnCheatMobile" title="치트 시트">📋 <span>치트</span></button>
+          </div>
+        </div>
+
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+
+        <div class="composer">
+          <button class="mic" id="btnMic" title="음성으로 말하기 (한국어)" aria-label="음성 입력">🎙</button>
+          <textarea id="chatInput" rows="1" placeholder="리더로서 말해 보세요" maxlength="500"></textarea>
+          <button class="send" id="btnSend">전송</button>
+        </div>
+        <div class="subline">
+          <button class="hintbtn" id="btnHint">지금 단계 힌트 보기</button>
+          <span class="save-dot"></span><span id="autoSaveNote">자동 저장 켜짐</span>
+          <span style="margin-left:auto"></span>
+          <button class="chip-btn" id="btnEnd">실습 종료 · 리포트</button>
+        </div>
+        <div class="hintbox" id="hintBox"></div>
+      </div>
+    </div>
+
+    <aside class="cheat" id="cheatPanel" aria-label="U-ACE 치트 시트">
+      <div class="cheat-head">
+        <div>
+          <b>U-ACE 치트 시트</b><br>
+          <span>막힐 때 펼쳐 보세요</span>
+        </div>
+        <button class="x" id="btnCheatClose" aria-label="닫기">✕</button>
+      </div>
+      <div class="cheat-body" id="cheatBody"></div>
+    </aside>
+  </div>
+  <button class="cheat-fab" id="cheatFab">📋 치트 시트 <b>U·A·C·E</b></button>
+  <div id="cheatVeil"></div>
+</main>
+
+<!-- ================= STEP 3 ================= -->
+<main class="screen" id="screen-report">
+  <div class="report-wrap">
+    <article class="report" id="reportRoot"></article>
+  </div>
+</main>
+
+<!-- ================= SETTINGS ================= -->
+<div class="modal" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="veil" data-close="1"></div>
+  <div class="box">
+    <div class="mh">
+      <h3 id="settingsTitle">⚙️ 실행 모드 설정</h3>
+      <button class="x" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="mb">
+      <div class="mode-pick" id="modePick">
+        <button class="mode-opt" data-mode="service" aria-pressed="false">
+          <span class="rad"></span>
+          <span class="tt">서비스 운영 모드 <small>Apps Script 주소 하나로 운영. API 키는 서버에만 보관되고 교육생 화면에는 노출되지 않습니다. (권장)</small></span>
+        </button>
+        <button class="mode-opt" data-mode="local" aria-pressed="false">
+          <span class="rad"></span>
+          <span class="tt">로컬 테스트 모드 <small>강사 PC에서 Gemini API 키를 직접 넣어 빠르게 점검합니다. 키는 이 브라우저에만 저장됩니다.</small></span>
+        </button>
+        <button class="mode-opt" data-mode="demo" aria-pressed="true">
+          <span class="rad"></span>
+          <span class="tt">체험 데모 모드 <small>API 없이 바로 실행. 시나리오별 분기 대화로 1~3단계 전체를 시연합니다.</small></span>
+        </button>
+      </div>
+
+      <div class="cfgbox" id="cfgService">
+        <div class="field">
+          <label for="cfgUrl">Apps Script 웹앱 주소 (/exec)</label>
+          <input id="cfgUrl" placeholder="https://script.google.com/macros/s/AKfycb.../exec" autocomplete="off">
+          <span class="cfg-note">배포 가이드의 3단계에서 복사한 주소를 붙여 넣으세요.</span>
+        </div>
+        <div class="field">
+          <label for="cfgToken">공유 토큰 (선택)</label>
+          <input id="cfgToken" placeholder="스크립트 속성 SHARED_TOKEN 과 같게" autocomplete="off">
+          <span class="cfg-note">설정한 경우에만 검사합니다. 비워 두면 검사하지 않습니다.</span>
+        </div>
+      </div>
+
+      <div class="cfgbox" id="cfgLocal">
+        <div class="field">
+          <label for="cfgKey">Gemini API 키</label>
+          <input id="cfgKey" type="password" placeholder="AIza..." autocomplete="off">
+          <span class="cfg-note">aistudio.google.com/apikey 에서 발급. 이 브라우저(localStorage)에만 저장되며 서버로 보내지 않습니다.</span>
+        </div>
+        <div class="field">
+          <label for="cfgModel">모델</label>
+          <select id="cfgModel">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (권장 · 빠르고 저렴)</option>
+            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (가장 저렴)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (고품질 · 느림)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <span>리포트 자동 제출</span>
+        <span class="sp"></span>
+        <button class="sw" id="swAutoSubmit" aria-pressed="true" aria-label="리포트 자동 제출"></button>
+      </div>
+      <div class="switch-row">
+        <span>상대방 말을 음성으로 듣기</span>
+        <span class="sp"></span>
+        <button class="sw" id="swTts" aria-pressed="false" aria-label="음성 듣기"></button>
+      </div>
+      <div class="switch-row">
+        <span>익명 모드 <small style="color:var(--muted)">(이름·소속을 리포트에 가림)</small></span>
+        <span class="sp"></span>
+        <button class="sw" id="swAnon" aria-pressed="false" aria-label="익명 모드"></button>
+      </div>
+
+      <div class="hr"></div>
+      <p class="mini-help" id="envHelp"></p>
+      <p class="mini-help" style="margin-top:8px">설정은 이 브라우저에만 저장됩니다. 교육장 태블릿마다 한 번씩 설정해 두면 됩니다.</p>
+    </div>
+    <div class="mf">
+      <button class="btn ghost" id="btnCfgReset">초기화</button>
+      <button class="btn primary" id="btnCfgSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   0. 브랜드 · 상수
+   ============================================================ */
+const BRAND = {
+  name: "휴먼코칭앤컨설팅",
+  site: "humancnc.com",
+  model: "U-ACE 코칭 모델"
+};
+const STAGE_META = [
+  { k: "U", kr: "연결", en: "Uniting",   desc: "심리적 안전감 · 공감 · 경청" },
+  { k: "A", kr: "알아차림", en: "Awareness", desc: "감정·패턴·걸림돌을 스스로 보게" },
+  { k: "C", kr: "선택", en: "Choice",      desc: "대안을 탐색하고 스스로 고르게" },
+  { k: "E", kr: "실행", en: "Execution",   desc: "첫 실행과 지원 약속" }
+];
+const STEP_NAMES = ["시나리오 선택", "실전 코칭 대화", "U-ACE 분석 리포트"];
+
+/* ============================================================
+   1. 시나리오 (TalkFile_ai.md 4개 케이스 → U-ACE 전환)
+   ============================================================ */
+const SCENARIOS = [
+  {
+    id: "burnout", tag: "CASE 01", emoji: "🌧",
+    title: "무기력 · 번아웃", who: "김도현 대리", role: "5년 차 대리 · 영업기획팀",
+    short: "과거 에이스였는데 최근 의욕이 꺾이고 실수가 잦아졌다",
+    situation: "입사 5년 차. 2년 전까지 팀 성과 1등이었다. 올해 들어 지각과 제출 지연이 반복되고, 회의에서 말수가 확 줄었다. 어제는 보고서에 같은 오류를 세 번 냈다. 본인은 \u201c그냥 컨디션 문제\u201d라고 말한다.",
+    mission: "10분 면담. 문제를 캐묻기보다, 그가 지금의 상태를 스스로 알아차리고 작은 회복의 방향을 직접 고르도록 돕습니다.",
+    tips: ["성과·실수 이야기부터 꺼내면 방어가 올라갑니다. 먼저 사람을 봅니다.", "\u201c왜 그래?\u201d는 심문처럼 들립니다. \u201c요즘 어떠세요?\u201d로 엽니다."],
+    opening: "…부르셨습니까. (자리에 앉으며) 일 때문에 부르신 거죠? 어제 보고서 오류는 제가 정리해서 다시 올렸습니다.",
+    closing: "…오늘 이야기해 주셔서 감사합니다. 사실 아무한테도 말 안 했거든요.",
+    lines: {
+      U: {
+        warm: ["…네. 사실 요즘 좀 그렇긴 해요. 별일은 아닌데, 뭐랄까… 예전처럼 마음이 안 따라줘요.", "아… 그렇게 물어봐 주시는 분은 처음이에요. 요즘 제가 좀 무기력하죠. 저도 제가 이상하다고 생각해요.", "(잠깐 침묵) 그냥 컨디션 문제라고 했는데… 그렇게 말하니까 좀 말하고 싶어지네요."],
+        probe: ["네, 괜찮습니다. 그냥 일이 좀 몰렸어요.", "잘 지내고 있습니다. 업무 지시하실 거 있으시면 말씀하세요.", "그럭저럭요. 별일 없습니다."],
+        push: ["네, 죄송합니다. 다음부터는 신경 써서 하겠습니다.", "원인은… 제가 관리가 안 됐습니다. 개선하겠습니다.", "네. 반성하고 있습니다."]
+      },
+      A: {
+        warm: ["…솔직히 말하면, 요즘 제가 하는 일이 의미가 있나 싶어요. 열심히 해도 결과는 그대로고, 누가 알아주지도 않고요.", "번아웃인 것 같아요. 쉬어도 쉬는 기분이 아니고, 아침에 일어나는 게 제일 힘들어요.", "2년 전이랑 비교하면… 제가 많이 달라졌어요. 그게 제일 속상합니다."],
+        probe: ["글쎄요. 일이 많은 것도 아닌데 자꾸 놓쳐요. 저도 이유를 모르겠습니다.", "그냥… 의욕이 없어요. 특별한 이유는 없습니다.", "제가 예민한 건가요? 그냥 요즘 그런 것 같아요."],
+        push: ["네, 제가 의지를 가지고 해야죠. 알겠습니다.", "그러니까요. 제가 게을러진 것 같습니다. 반성하고 있습니다.", "네, 정신 차리겠습니다."]
+      },
+      C: {
+        warm: ["제가 선택할 수 있는 거라면… 일주일에 한 번은 정시에 퇴근해 보는 거요. 그게 될까요?", "해보고 싶은 건, 제 업무를 조금 줄여서 하나에 집중하는 거예요. 그게 가능할까요?", "사실은… 아무것도 안 하는 시간을 하루 30분쯤 갖고 싶어요. 그게 회복에 도움이 될 것 같아서요."],
+        probe: ["대안이요… 글쎄요, 잘 모르겠습니다. 팀장님이 정해 주시면…", "다시 열심히 하는 수밖에요.", "제가 뭘 할 수 있을까요? 잘 모르겠어요."],
+        push: ["네, 말씀하신 대로 하겠습니다.", "시키시는 대로 하죠. 뭐.", "알겠습니다. 그렇게 하겠습니다."]
+      },
+      E: {
+        warm: ["그럼 이번 주 금요일까지, 제가 오전에 집중 시간을 한 시간 비워 볼게요. 팀장님은 중간에 한 번만 물어봐 주시면 좋겠어요.", "다음 주 월요일까지 리포트 하나는 정시에 올려보겠습니다. 안 되면 먼저 말씀드릴게요.", "이번 주에 하루만, 퇴근하고 아무것도 안 해보려고요. 그거부터 해볼게요."],
+        probe: ["네… 해보겠습니다.", "노력하겠습니다.", "한번 해보죠."],
+        push: ["네, 알겠습니다. 그렇게 하겠습니다.", "지시대로 하겠습니다.", "네."]
+      }
+    },
+    rescript: {
+      U: "\u201c요즘 어떻게 지내세요? 일 얘기 말고, 그냥 요즘요.\u201d — 실수 이야기 전에 사람으로 먼저 만납니다.",
+      A: "\u201c그게 잘 안 되는 데에 이유가 있을 것 같아요. 언제부터 그랬는지, 그때 어떤 마음이었는지 들려주실래요?\u201d",
+      C: "\u201c제가 정해 드리기보다, 본인이 해볼 수 있는 것 중에 뭐가 제일 현실적일까요? 두 가지만 말해 주시면 같이 골라 봐요.\u201d",
+      E: "\u201c그럼 이번 주 안에 딱 하나만 정해 볼까요? 무엇을, 언제까지, 제가 어떻게 도와주면 되는지.\u201d"
+    }
+  },
+  {
+    id: "defensive", tag: "CASE 02", emoji: "🛡",
+    title: "방어적 · 책임 회피", who: "박서준 사원", role: "3년 차 사원 · 운영지원팀",
+    short: "피드백을 주면 \u201c제 잘못이 아닙니다, 타 부서 탓입니다\u201d라며 선을 긋는다",
+    situation: "협업 프로젝트 일정이 일주일 밀렸다. 원인을 물으면 \u201c기획팀이 자료를 안 줬다\u201d, \u201c제 업무 범위가 아니다\u201d라며 책임을 외부로 돌린다. 동료들은 그와 일하는 것을 꺼리는 분위기다.",
+    mission: "잘잘못을 가리는 자리가 아니라, 그가 왜 방어를 세우는지 스스로 보게 돕고, 다음 협업에서 본인이 지킬 수 있는 약속을 고르게 합니다.",
+    tips: ["책임을 물으면 변명이 길어집니다. 사실 확인보다 감정 확인이 먼저입니다.", "\u201c네 잘못 아니야\u201d라고 편들지도, 훈계하지도 않습니다. 그가 스스로 보게 합니다."],
+    opening: "팀장님, 저 부르셨습니까? 저는 이번 건에서 제가 잘못한 건 없다고 생각합니다. 기획팀이 자료를 안 줬으니까요.",
+    closing: "…처음엔 또 혼나는 줄 알았어요. 이야기해 보니 제가 미리 말을 안 한 게 있었네요.",
+    lines: {
+      U: {
+        warm: ["…네? 제 말을 먼저 들어주시는 거예요? (잠깐) …그게 좀 의외네요.", "음… 사실 저도 좀 억울했어요. 매번 말해도 안 바뀌니까.", "(자세를 고쳐 않으며) …그렇게 말씀하시니까 조금 풀리네요."],
+        probe: ["네, 저는 제 일은 다 했습니다.", "괜찮습니다. 별일 아닙니다.", "네. 뭐 특별한 건 없습니다."],
+        push: ["그러니까 제 잘못이 아니라고요. 왜 자꾸 저한테…", "또 제가 문제인 건가요?", "네, 알겠습니다. (입을 다문다)"]
+      },
+      A: {
+        warm: ["…솔직히 말하면, 매번 제가 정리하는 게 지쳐요. 이번에도 제가 다 떠안을까 봐 먼저 선을 그은 거예요.", "제가 책임지는 게 무서워요. 잘못되면 다 제 탓이 되니까요.", "말하기 전에 늘 생각해요. \u2018이거 내 일이 맞나\u2019부터요. 그게 습관이 됐어요."],
+        probe: ["상황은… 기획팀이 늦게 줬고, 저는 받은 대로 했습니다.", "제가 뭘 어쩌라는 겁니까.", "그쪽이 안 줬으니까 제가 할 수 있는 게 없었어요."],
+        push: ["네, 제가 부족했습니다. 다음엔 제가 다 하겠습니다. (한숨)", "알겠습니다. 뭐가 문제인지는 아직도 모르겠지만요.", "네. 제가 참으라는 거죠."]
+      },
+      C: {
+        warm: ["제가 고를 수 있다면… 다음부터는 자료가 늦으면 바로 팀장님께 말씀드릴까요? 그게 저한테는 편할 것 같아요.", "혼자 다 하지 않아도 된다면, 중간 공유를 해볼 수 있을 것 같아요.", "제가 먼저 확인하는 문장을 정해 두는 건 어떨까요? \u2018이건 제가 할까요?\u2019라고 묻는 거요."],
+        probe: ["대안이요? …그냥 제가 다 하면 되죠.", "글쎄요. 시스템이 바뀌어야 하는 거 아닙니까.", "저는 잘 모르겠습니다."],
+        push: ["네, 시키시는 대로 하겠습니다.", "알겠습니다. 그렇게 하죠.", "네. 하라시는 대로요."]
+      },
+      E: {
+        warm: ["그럼 이번 주 수요일까지, 제가 진행 상황을 한 번 공유드릴게요. 막히면 그 자리에서 말씀드리고요.", "다음 회의 전까지 제가 확인할 것과 팀장님이 확인해 주실 것을 나눠 볼게요.", "자료가 늦어지면 다음 날 아침에 바로 말씀드리겠습니다. 이번 주부터요."],
+        probe: ["네, 해보겠습니다.", "한번 해보죠.", "노력해 보겠습니다."],
+        push: ["네. 알겠습니다.", "지시하신 대로 하겠습니다.", "네."]
+      }
+    },
+    rescript: {
+      U: "\u201c이번 건은 잘잘못을 가리러 부른 게 아니에요. 요즘 협업하면서 어떤 부분이 제일 힘드셨는지 먼저 듣고 싶어서요.\u201d",
+      A: "\u201c자료가 늦었을 때, 그 상황에서 본인이 제일 답답했던 건 뭐였어요?\u201d — 책임이 아니라 경험을 묻습니다.",
+      C: "\u201c다음에 같은 일이 생기면, 본인이 할 수 있는 대응을 두 가지로 정해 볼까요? 제가 도와줄 수 있는 것도 함께요.\u201d",
+      E: "\u201c그럼 이번 주 수요일까지 진행 상황을 한 번 공유해 주세요. 막히면 그 자리에서 말씀하시고요.\u201d"
+    }
+  },
+  {
+    id: "individual", tag: "CASE 03", emoji: "🚧",
+    title: "개인주의 · 협업 거부", who: "이하늘 신입", role: "입사 6개월 · 마케팅팀",
+    short: "자기 업무 외에는 협업을 거부하며 워라밸만 강조한다",
+    situation: "맡은 업무는 빠르게 끝내지만, 팀 공동 작업 요청에는 \u201c제 업무가 아닌데요\u201d, \u201c저는 정시에 퇴근합니다\u201d라며 선을 긋는다. 선배들은 \u201c요즘 신입\u201d이라며 불만을 이야기한다.",
+    mission: "가치관을 꺾는 자리가 아니라, 팀에서 함께 일한다는 것이 무엇인지 본인이 이해하고, 부담 없이 해볼 수 있는 참여의 첫걸음을 고르게 합니다.",
+    tips: ["\u201c요즘 신입은\u201d 같은 일반화는 즉시 문을 닫게 합니다.", "워라밸을 문제로 만들지 말고, 그가 지키고 싶은 것을 인정한 뒤 협업의 최소선을 함께 찾습니다."],
+    opening: "팀장님, 저 뭐 잘못한 거 있습니까? 제 업무는 다 끝냈는데요.",
+    closing: "…생각보다 무섭게 말씀하실 줄 알았는데, 해볼 만하네요. 다음 회의 때 한 번 물어볼게요.",
+    lines: {
+      U: {
+        warm: ["…아, 네. 그렇게 말씀하시니까 좀 편하네요. 사실 저도 어떻게 해야 하는지 잘 모르겠어서요.", "제가 이상한 사람처럼 보이셨죠? 저는 그냥 일과 삶을 나누고 싶었어요.", "(긴장이 풀리며) …혹시 제가 잘못하고 있는 건가 싶었어요. 물어봐 주셔서 다행입니다."],
+        probe: ["네, 저는 제 일 잘 하고 있습니다.", "딱히 할 말은 없습니다.", "네. 별일 없습니다."],
+        push: ["그건 제 업무가 아닌데요. 왜 저한테 그러시는 거죠?", "또 야근하라는 거죠? 그건 좀…", "네, 알겠습니다. (표정이 굳는다)"]
+      },
+      A: {
+        warm: ["…사실 팀에서 같이 하는 일이 뭔지 잘 모르겠어요. 물어보면 귀찮아하시는 것 같고요.", "제가 먼저 다가가면 민폐일까 봐, 그냥 제 일만 했어요.", "같이 일하는 게 어려운 게 아니라, 어떻게 다가가야 하는지를 모르겠어요."],
+        probe: ["그냥 주어진 일만 하면 되는 거 아닙니까?", "저는 일이 끝나면 가는 게 맞다고 생각해요.", "회사가 가족은 아니잖아요."],
+        push: ["네, 팀워크가 중요하다는 건 압니다. 알겠습니다.", "그렇게까지 해야 합니까?", "네. 참여하라고 하시니 하겠습니다."]
+      },
+      C: {
+        warm: ["제가 해볼 수 있는 건… 회의 끝나고 5분 정도 남아서 궁금한 걸 물어보는 거요. 그 정도는 할 수 있어요.", "같이 하는 일 중에 제가 맡을 수 있는 걸 하나 정해 주시면 해볼게요.", "점심을 같이 먹는 것부터요? 그건 부담이 없어요."],
+        probe: ["글쎄요. 어떻게 해야 하는지 모르겠어요.", "팀장님이 정해 주세요.", "잘 모르겠습니다."],
+        push: ["네, 하라는 대로 하겠습니다.", "알겠습니다. 참여하면 되죠.", "네."]
+      },
+      E: {
+        warm: ["그럼 이번 주 팀 회의 때, 제가 한 가지 질문은 꼭 해볼게요. 그거부터 시작해 볼게요.", "다음 주까지 선배님께 한 번 먼저 물어보겠습니다. 어색해도 해볼게요.", "이번 주 금요일까지, 공유 문서에 제 파트를 한 번 남겨 볼게요."],
+        probe: ["네, 노력해 보겠습니다.", "해보죠.", "한번 해보겠습니다."],
+        push: ["네, 알겠습니다.", "시키는 대로요.", "네."]
+      }
+    },
+    rescript: {
+      U: "\u201c잘못을 확인하려고 부른 자리는 아니에요. 요즘 팀에서 어떻게 지내는지, 솔직한 느낌을 듣고 싶었어요.\u201d",
+      A: "\u201c같이 하는 일에서 어려운 게 사람인지, 업무인지 궁금해요. 어떤 순간에 제일 불편했어요?\u201d",
+      C: "\u201c본인이 부담 없이 할 수 있는 참여를 하나만 골라 볼까요? 회의에서 질문 한 번, 점심 한 번, 공유 문서 한 줄 — 어떤 게 제일 쉬울까요?\u201d",
+      E: "\u201c그럼 이번 주 회의에서 한 번만 물어보는 걸로 해봐요. 제가 먼저 말 걸어 줄까요, 혼자 해볼까요?\u201d"
+    }
+  }
+];
+
+const CUSTOM_TEMPLATE = {
+  id: "custom", tag: "CASE 04", emoji: "✍️",
+  title: "리더 직접 설정", who: "직접 설정한 직원", role: "직접 입력",
+  short: "지금 내 팀의 실제 상황을 그대로 넣어 실습한다",
+  situation: "", mission: "", tips: [], opening: "", closing: "",
+  lines: {
+    U: {
+      warm: ["…네, 그렇게 물어봐 주시니 조금 편해지네요.", "사실 요즘 좀 힘들었어요. 말씀드릴까 싶기도 했고요.", "(표정이 풀리며) …네, 들려드릴게요."],
+      probe: ["네, 별일 없습니다.", "그냥 그렇습니다.", "네. 하실 말씀 있으시면 하세요."],
+      push: ["네, 알겠습니다. 개선하겠습니다.", "제가 잘못한 건가요?", "네. 지시대로 하겠습니다."]
+    },
+    A: {
+      warm: ["…제일 답답한 건, 제가 뭘 해야 하는지 모르겠다는 거예요.", "사실은 인정받고 싶은 마음이 큰데, 요즘은 그게 안 되니까 의욕이 없어요.", "제가 이런 말을 하는 게 처음이네요. 들어주셔서 감사합니다."],
+      probe: ["글쎄요. 그냥 상황이 그렇습니다.", "제가 부족한 탓이겠죠.", "잘 모르겠습니다."],
+      push: ["네, 제가 노력하면 되겠죠.", "알겠습니다. 반성하겠습니다.", "네. 하라는 대로 하겠습니다."]
+    },
+    C: {
+      warm: ["제가 해볼 수 있는 걸 고르라면… 두 가지가 떠오릅니다. 하나는 먼저 말해보는 것, 다른 하나는 도움을 요청하는 것이요.", "작게 시작해 본다면, 이번 주에 한 번 이야기해 보는 것부터요.", "제가 정할 수 있다면, 업무를 나눠 보는 쪽으로 해보고 싶어요."],
+      probe: ["대안은 잘 모르겠습니다. 정해 주세요.", "그냥 하라는 대로 하겠습니다.", "글쎄요."],
+      push: ["네, 말씀하신 대로 하겠습니다.", "시키시는 대로 하죠.", "네."]
+    },
+    E: {
+      warm: ["그럼 이번 주 금요일까지, 한 번 해보고 결과를 말씀드릴게요.", "다음 주에 첫걸음을 해보고, 막히면 그때 도움을 청하겠습니다.", "약속은 이번 주 수요일까지로 잡아 볼게요."],
+      probe: ["네, 해보겠습니다.", "노력하겠습니다.", "한번 해보죠."],
+      push: ["네, 알겠습니다.", "지시대로 하겠습니다.", "네."]
+    }
+  },
+  rescript: {
+    U: "\u201c오늘은 평가하려고 부른 게 아니에요. 요즘 어떻게 지내는지 먼저 듣고 싶었어요.\u201d",
+    A: "\u201c그 상황에서 본인이 가장 답답했던 순간은 언제였어요? 그때 어떤 마음이었는지도 궁금해요.\u201d",
+    C: "\u201c제가 답을 드리기보다, 본인이 해볼 수 있는 것을 두세 가지 떠올려 볼까요? 제가 도울 수 있는 것도 함께 정해요.\u201d",
+    E: "\u201c그럼 이번 주 안에 무엇을, 언제까지 해볼지 하나만 정해요. 제가 어떻게 도와주면 좋을지도 알려주세요.\u201d"
+  }
+};
+
+/* ============================================================
+   2. U-ACE 치트 시트
+   ============================================================ */
+const CHEAT_SHEET = [
+  {
+    k: "U", name: "연결", en: "Uniting · 대화 전체를 감싸는 근간",
+    purpose: "방어를 낮추고 \u2018이 자리는 안전하다\u2019를 먼저 알려줍니다. 연결이 없으면 어떤 좋은 질문도 심문이 됩니다.",
+    qs: [
+      "요즘 어떻게 지내세요? 일 얘기 말고요.",
+      "오늘 이 자리가 불편하지 않았으면 좋겠어요. 어떤 이야기든 괜찮습니다.",
+      "그 상황이 쉽지 않았을 것 같아요. 어떤 마음이었어요?",
+      "제가 놓치고 있는 게 있다면 듣고 싶어요."
+    ],
+    avoid: "\u201c왜 이래요?\u201d, \u201c문제가 뭐예요?\u201d, \u201c언제까지 해요?\u201d — 연결 전에 던지는 문제·일정 질문은 방어를 부릅니다."
+  },
+  {
+    k: "A", name: "알아차림", en: "Awareness · 스스로 보게 하기",
+    purpose: "섣부른 조언 대신 질문으로 감정·패턴·걸림돌·진짜 욕구를 상대가 스스로 인식하게 돕습니다.",
+    qs: [
+      "그게 잘 안 되는 이유가 뭐라고 생각하세요?",
+      "언제부터 그랬어요? 그때와 지금은 뭐가 달라졌을까요?",
+      "그 순간에 가장 크게 느낀 감정은 무엇이었어요?",
+      "본인은 어떻게 하고 싶은데, 무엇이 막고 있다고 느끼세요?"
+    ],
+    avoid: "\u201c그건 네가 ~해서 그래\u201d, \u201c내가 볼 땐 ~야\u201d — 해석과 진단은 알아차림을 대신해 버립니다."
+  },
+  {
+    k: "C", name: "선택", en: "Choice · 자기주도",
+    purpose: "리더가 답을 주지 않고, 대안을 넓게 탐색한 뒤 상대가 직접 고르게 합니다. 고른 것은 지켜집니다.",
+    qs: [
+      "해볼 수 있는 것들을 떠올려 볼까요? 좋고 나쁨은 잠시 접어두고요.",
+      "그중에 지금 가장 현실적인 건 무엇일까요?",
+      "누가 도와주면 조금 수월할까요?",
+      "이번엔 저에게 어떤 선택을 맡기시겠어요?"
+    ],
+    avoid: "\u201c이렇게 하면 되잖아\u201d, \u201c내가 볼 땐 이게 맞아\u201d — 정답을 주면 순응만 남고 주도성은 사라집니다."
+  },
+  {
+    k: "E", name: "실행", en: "Execution · 첫 약속",
+    purpose: "선택을 구체적인 첫 실행과 리더의 지원 약속으로 연결합니다. 무엇을, 언제까지, 어떻게 확인할지 한 문장으로.",
+    qs: [
+      "그럼 이번 주에 딱 하나만 정해 볼까요?",
+      "무엇을, 언제까지 해볼 수 있을까요?",
+      "제가 어떻게 도와주면 좋을까요?",
+      "중간에 막히면 언제, 어떻게 알려주시겠어요?"
+    ],
+    avoid: "\u201c알아서 잘 해보세요\u201d, \u201c해보고 보고해요\u201d — 주체와 지원이 빠지면 약속이 아니라 숙제가 됩니다."
+  }
+];
+
+/* ============================================================
+   3. 언어 분석 사전
+   ============================================================ */
+const LEX = {
+  empathy: ["힘들", "속상", "걱정", "부담", "고생", "마음", "이해", "그렇겠", "그랬겠", "안타깝", "미안", "감사", "다행", "괜찮", "쉽지 않", "충분히", "당연", "수고", "애쓰", "편하", "서운", "답답", "외로", "불안", "억울", "무섭", "두렵"],
+  directive: ["해야 해", "해야 합", "해야죠", "해야지", "시키", "당장", "빨리", "즉시", "왜 안", "문제야", "문제가", "개선해", "개선하", "보고해", "보고하", "정리해", "바꿔", "해결해", "지시", "규칙", "원칙", "반성", "조심해", "하지 마", "말아야", "당연히 해", "말고 하", "그냥 해"],
+  solution: ["이렇게 해", "이렇게 하", "제가 보기엔", "방법은", "대안은", "하는 게 좋", "하는게 좋", "하면 돼", "하면 되", "추천", "조언", "제안", "내가 볼 땐", "정답은", "그게 맞", "그렇게 하면"],
+  action: ["첫걸음", "첫 걸음", "첫 단계", "언제까지", "약속", "해볼", "실행", "계획", "다음 주", "이번 주", "정해", "도와줄", "도와주", "지원", "확인", "해보시", "해보겠"],
+  openQ: ["어떻게", "무엇", "무슨", "왜", "어디", "누구", "어떤", "얼마나", "어느", "어떠", "어떻", "뭐가", "뭘", "뭐라고", "뭐예요", "뭔가요", "무엇을", "무엇이", "무엇인가", "궁금", "이유", "언제부터", "말해", "들려", "이야기해", "생각하", "자세히", "어떤 점", "어떤 부분"],
+  closedQ: ["했어", "인가", "인지", "맞아", "있어", "없어", "할 수", "되나", "됐어", "싫어", "좋아", "할래", "인가요", "나요", "까요", "죠"]
+};
+
+const RESCRIPT_GENERIC = {
+  U: "\u201c지금 하신 말씀 전에, 이렇게 먼저 물어보세요. \u2018요즘 어떻게 지내세요? 일 얘기 말고, 그냥 요즘요.\u2019\u201d",
+  A: "\u201c\u2018그게 잘 안 되는 이유가 뭐라고 생각하세요? 언제부터 그랬는지도 궁금해요.\u2019 — 해석 대신 질문으로 넘깁니다.\u201d",
+  C: "\u201c\u2018제가 정해 드리기보다, 본인이 해볼 수 있는 것 중에 뭐가 제일 현실적일까요? 두 가지만 말해 주시면 같이 골라 봐요.\u2019\u201d",
+  E: "\u201c\u2018그럼 이번 주 안에 딱 하나만 정해 볼까요? 무엇을, 언제까지, 제가 어떻게 도와주면 되는지.\u2019\u201d"
+};
+
+/* ============================================================
+   4. 상태 · 저장소
+   ============================================================ */
+const LS_SETTINGS = "uace.settings.v1";
+const LS_SESSION = "uace.session.v1";
+const LS_REPORT = "uace.lastReport.v1";
+
+const S = {
+  step: 1,
+  mode: "demo",
+  appsUrl: "",
+  token: "",
+  apiKey: "",
+  model: "gemini-2.5-flash",
+  autoSubmit: true,
+  tts: false,
+  anon: false,
+  scenario: null,
+  custom: { name: "", role: "", trait: "", sit: "", goal: "" },
+  trainee: { name: "", org: "" },
+  messages: [],
+  connection: 50,
+  startConnection: 50,
+  stageIndex: 0,
+  maxStage: 0,
+  busy: false,
+  startedAt: null,
+  sessionId: "",
+  report: null,
+  submitted: false,
+  demoCount: {},
+  recognition: null,
+  listening: false
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.prototype.slice.call((root || document).querySelectorAll(sel));
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+const uid = () => "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+function esc(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function pad2(n) { return String(n).padStart(2, "0"); }
+function fmtDate(d) {
+  return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+}
+function fmtDur(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  return m + "분";
+}
+function stripFences(t) {
+  return String(t || "").replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+}
+function parseLooseJSON(t) {
+  const raw = stripFences(t);
+  try { return JSON.parse(raw); } catch (e) {}
+  const s = raw.indexOf("{"), e2 = raw.lastIndexOf("}");
+  if (s >= 0 && e2 > s) {
+    try { return JSON.parse(raw.slice(s, e2 + 1)); } catch (e) {}
+  }
+  return null;
+}
+
+function loadSettings() {
+  try {
+    const v = JSON.parse(localStorage.getItem(LS_SETTINGS) || "null");
+    if (!v) return;
+    S.mode = v.mode || "demo"; S.appsUrl = v.appsUrl || ""; S.token = v.token || "";
+    S.apiKey = v.apiKey || ""; S.model = v.model || "gemini-2.5-flash";
+    S.autoSubmit = v.autoSubmit !== false; S.tts = !!v.tts; S.anon = !!v.anon;
+  } catch (e) {}
+}
+function saveSettings() {
+  try {
+    localStorage.setItem(LS_SETTINGS, JSON.stringify({
+      mode: S.mode, appsUrl: S.appsUrl, token: S.token, apiKey: S.apiKey,
+      model: S.model, autoSubmit: S.autoSubmit, tts: S.tts, anon: S.anon
+    }));
+  } catch (e) {}
+}
+function saveSession() {
+  try {
+    if (!S.scenario || S.messages.length < 2) return;
+    localStorage.setItem(LS_SESSION, JSON.stringify({
+      scenarioId: S.scenario.id, custom: S.custom, trainee: S.trainee,
+      messages: S.messages, connection: S.connection, startConnection: S.startConnection,
+      stageIndex: S.stageIndex, maxStage: S.maxStage, startedAt: S.startedAt,
+      sessionId: S.sessionId, mode: S.mode, at: Date.now()
+    }));
+  } catch (e) {}
+}
+function clearSession() { try { localStorage.removeItem(LS_SESSION); } catch (e) {} }
+
+/* ============================================================
+   5. 발화 분석 (로컬 규칙 · 모든 모드에서 지표 산출에 사용)
+   ============================================================ */
+function countOccurrences(text, list) {
+  let n = 0;
+  const used = [];
+  list.forEach((w) => {
+    let idx = 0;
+    while (true) {
+      const p = text.indexOf(w, idx);
+      if (p < 0) break;
+      n++; used.push(w); idx = p + w.length;
+      if (n > 200) break;
+    }
+  });
+  return { n: n, words: used };
+}
+
+function analyzeUtterance(text) {
+  const t = String(text || "").trim();
+  const hasQ = /[?？]/.test(t) || /(까요|나요|가요|죠|세요|니|래요)\s*$/.test(t);
+  const openHit = LEX.openQ.some((w) => t.includes(w));
+  const closedHint = LEX.closedQ.some((w) => t.includes(w));
+  const empathyHit = countOccurrences(t, LEX.empathy);
+  const dirHit = countOccurrences(t, LEX.directive);
+  const solHit = countOccurrences(t, LEX.solution);
+  const actHit = countOccurrences(t, LEX.action);
+  const isOpenQ = hasQ && openHit;
+  const isClosedQ = hasQ && !openHit;
+  const choiceSignal = hasQ && /(대안|방법|어떻게 하|해볼|해 볼|생각|선택|어떤 것|옵션|아이디어|고를|골라|시도)/.test(t);
+  const awareSignal = hasQ && /(왜|이유|언제부터|감정|마음|느낌|어떤 점|힘든|어려운|막히|걸림|패턴|속마음|진짜|원하)/.test(t);
+  const execSignal = /(첫\s?걸음|첫\s?단계|언제까지|약속|이번\s?주|다음\s?주|해볼게|해보시|실행|계획|확인|도와|지원|정해)/.test(t);
+  return {
+    len: t.length, hasQ, isOpenQ, isClosedQ,
+    empathy: empathyHit.n, empathyWords: empathyHit.words,
+    directive: dirHit.n, directiveWords: dirHit.words,
+    solution: solHit.n, solutionWords: solHit.words,
+    action: actHit.n, actionWords: actHit.words,
+    choice: choiceSignal, aware: awareSignal, exec: execSignal,
+    openHit, closedHint
+  };
+}
+
+function groupOf(a) {
+  if (a.directive > 0) return "push";
+  if (a.solution > 0 && a.empathy === 0) return "push";
+  if (a.empathy > 0 || a.isOpenQ) return "warm";
+  return "probe";
+}
+
+/* ============================================================
+   6. 데모 모드 대화 엔진 (API 없이)
+   ============================================================ */
+function currentStageKey() { return STAGE_META[S.stageIndex].k; }
+
+function pickLine(scn, stageKey, group) {
+  const pool = (scn.lines && scn.lines[stageKey] && scn.lines[stageKey][group]) || scn.lines.U.probe;
+  const key = scn.id + "|" + stageKey + "|" + group;
+  const i = (S.demoCount[key] || 0) % pool.length;
+  S.demoCount[key] = (S.demoCount[key] || 0) + 1;
+  return pool[i];
+}
+
+function demoReply(text) {
+  const a = analyzeUtterance(text);
+  const group = groupOf(a);
+  const intimacy = S.connection;
+  const replyStage = S.stageIndex;
+
+  let delta = 0;
+  if (a.empathy) delta += 5 + Math.min(7, a.empathy * 2);
+  if (a.isOpenQ) delta += 4 + (a.aware || a.choice ? 2 : 0);
+  else if (a.isClosedQ) delta += intimacy >= 55 ? 1 : -2;
+  if (a.action && S.stageIndex >= 2) delta += 3;
+  if (a.directive) delta -= 8 + Math.min(6, a.directive * 2);
+  if (a.solution && S.stageIndex < 2) delta -= 6;
+  if (!a.hasQ && a.empathy === 0) delta -= 3;
+  if (a.len < 6) delta -= 4;
+  if (S.connection < 35 && (a.empathy || a.isOpenQ)) delta += 2; // 낮은 연결에서의 회복은 더디게
+  delta = clamp(delta, -16, 13);
+
+  S.connection = clamp(S.connection + delta, 5, 100);
+
+  // 단계 진출 (한 턴에 한 단계씩)
+  const lm = S.messages.filter((m) => m.role === "leader");
+  const warmTurns = lm.filter((m) => m.meta && (m.meta.empathy > 0 || m.meta.open)).length;
+  const openTurns = lm.filter((m) => m.meta && m.meta.open).length;
+  const choiceTurns = lm.filter((m) => m.meta && m.meta.choice).length;
+  const execTurns = lm.filter((m) => m.meta && m.meta.exec).length;
+  if (group !== "push") {
+    if (S.stageIndex === 0 && S.connection >= 52 && (warmTurns >= 1 || openTurns >= 1)) S.stageIndex = 1;
+    else if (S.stageIndex === 1 && S.connection >= 56 && (choiceTurns >= 1 || openTurns >= 2)) S.stageIndex = 2;
+    else if (S.stageIndex === 2 && S.connection >= 60 && execTurns >= 1) S.stageIndex = 3;
+  }
+  S.maxStage = Math.max(S.maxStage, S.stageIndex);
+
+  const scn = S.scenario;
+  let line = pickLine(scn, STAGE_META[replyStage].k, group);
+
+  // 연결이 아주 높을 때 한 번, 속마음을 더 깊게
+  if (group === "warm" && S.connection >= 78 && Math.random() < 0.35) {
+    const key = scn.id + "|deep";
+    if (!S.demoCount[key]) {
+      S.demoCount[key] = 1;
+      line = "(잠시 생각하다가) …팀장님, 제가 이런 말 하면 좀 그런가요? 사실은요, " + (scn.id === "burnout" ? "요즘 아침에 회사 가는 게 무섭습니다. 제가 이 일을 계속할 수 있을까 싶고요." : scn.id === "defensive" ? "저도 이 팀에서 인정받고 싶어요. 근데 그렇게 하다가 또 다 떠안을까 봐 무서운 거예요." : scn.id === "individual" ? "어떻게 다가가야 할지 몰라서 그랬어요. 무시하는 게 아니었어요." : "제가 말을 안 하는 게 아니라, 어떻게 말해야 할지 모르는 거예요.");
+    }
+  }
+
+  const signal = group === "push" ? "defensive" : (group === "warm" ? "open" : "guard");
+  return { reply: line, connection: S.connection, stage: currentStageKey(), signal: signal, delta: delta };
+}
+
+/* ============================================================
+   7. AI 호출 (서비스 모드 · 로컬 테스트 모드)
+   ============================================================ */
+function scenarioBriefForPrompt() {
+  const scn = S.scenario || CUSTOM_TEMPLATE;
+  return [
+    "이름: " + (scn.who || "직원"),
+    "직급/소속: " + (scn.role || "-"),
+    "상황: " + (scn.situation || "리더가 설정한 상황 없음"),
+    "리더의 목표: " + (scn.mission || "상대가 스스로 알아차리고 선택하도록 돕기"),
+    "성향/태도: " + (S.custom.trait || "-")
+  ].join("\n");
+}
+
+function systemPromptForPersona() {
+  return [
+    "당신은 'U-ACE AI 코칭 시뮬레이터'의 부하직원 역할 연기자입니다. 리더(사용자)가 코칭 면담을 연습합니다.",
+    "",
+    "[당신의 역할]",
+    scenarioBriefForPrompt(),
+    "",
+    "[U-ACE 모델]",
+    "U (Uniting·연결): 대화 전체를 감싸는 근간. 심리적 안전감·공감·경청·라포.",
+    "A (Awareness·알아차림): 조언 대신 질문으로 자신의 감정·패턴·걸림돌·진짜 욕구를 스스로 인식.",
+    "C (Choice·선택): 리더가 답을 주지 않고, 상대가 대안을 탐색해 자기주도적으로 고름.",
+    "E (Execution·실행): 고른 것을 구체적 첫 실행과 리더의 지원 약속으로 연결.",
+    "",
+    "[동적 반응 규칙]",
+    "1. 리더가 U(연결) 없이 바로 질문·분석·일정 확인으로 들어오면 방어적·단답형으로 답하고 연결 지수를 3~10 낮춥니다.",
+    "2. A(알아차림)를 건너뛰고 해결책·실행을 강요하면 '네, 시키신 대로 할게요' 같은 수동적 순응이나 반발로 답하고 지수를 낮춥니다.",
+    "3. 공감어·감정 인정·열린 질문에는 마음이 조금씩 열리고 지수가 4~12 오릅니다.",
+    "4. 한 번에 1~3문장, 실제 면담처럼 자연스럽게. 해설·평가·메타발언 금지. 리더를 칭찬하거나 코칭하지 마세요.",
+    "5. 연결 지수가 75 이상이면 진짜 고민을 꺼내고, 40 미만이면 짧고 방어적이며, 20 미만이면 거의 대답하지 않습니다.",
+    "6. 단계는 U→A→C→E 순서로만 열립니다. 상대가 아직 준비되지 않았는데 C/E 내용으로 답하지 않습니다.",
+    "7. 당신은 직원입니다. 리더의 코칭을 돕는 조력자가 아닙니다.",
+    "",
+    "[출력] 반드시 아래 JSON만 출력하세요. 다른 텍스트 금지.",
+    '{"reply":"직원의 대사","connection":0~100 정수,"stage":"U|A|C|E","signal":"open|guard|defensive|compliant"}'
+  ].join("\n");
+}
+
+function systemPromptForReport() {
+  return [
+    "당신은 U-ACE 코칭 모델을 만든 코칭 슈퍼바이저입니다. 리더의 면담 대화 기록을 읽고 실습 리포트의 서술 부분을 씁니다.",
+    "U=연결(안전감·공감·경청), A=알아차림(질문으로 자기 인식), C=선택(대안 탐색·자기주도), E=실행(첫 약속·지원).",
+    "점수는 시스템이 언어 지표로 산출하므로 다시 계산하지 말고, 주어진 점수를 전제로 서술하세요.",
+    "따뜻하지만 구체적으로. 추상적 칭찬 금지. 실제 발화를 인용하세요. 한국어 존댓말.",
+    "[출력] JSON만:",
+    '{"summary":"4~6문장 총평","strengths":["강점1","강점2"],"weaknesses":["약점1","약점2"],"moments":[{"quote":"리더의 실제 발화","why":"왜 아쉬웠는지","better":"이렇게 말해보세요(실제 대사)"}],"best":{"quote":"가장 좋았던 발화","why":"왜 좋았는지"},"nextSteps":["다음 실습 과제1","과제2","과제3"]}'
+  ].join("\n");
+}
+
+function historyForPrompt() {
+  // 현재 리더 발화는 별도(message)로 보내므로 history 에서는 제외합니다.
+  const arr = S.messages.slice(0, -1).filter((m) => m.role === "leader" || m.role === "persona").map((m) => ({
+    role: m.role === "leader" ? "user" : "model",
+    text: m.text
+  }));
+  return arr;
+}
+
+async function postApps(payload) {
+  if (!S.appsUrl) throw new Error("Apps Script 주소가 설정되지 않았습니다.");
+  const body = Object.assign({ token: S.token, model: S.model }, payload);
+  const res = await fetch(S.appsUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(body),
+    redirect: "follow"
+  });
+  const txt = await res.text();
+  const json = parseLooseJSON(txt);
+  if (!json) throw new Error("서버 응답을 해석할 수 없습니다. 배포 주소를 확인해 주세요.");
+  if (json.ok === false) throw new Error(json.error || "서버 오류");
+  return json.data !== undefined ? json.data : json;
+}
+
+async function geminiDirect(payload, sysPrompt) {
+  if (!S.apiKey) throw new Error("Gemini API 키가 없습니다.");
+  const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(S.model) + ":generateContent?key=" + encodeURIComponent(S.apiKey);
+  const body = {
+    system_instruction: { parts: [{ text: sysPrompt }] },
+    contents: payload,
+    generationConfig: { temperature: 0.9, responseMimeType: "application/json", maxOutputTokens: 1024 }
+  };
+  const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    const msg = json && json.error && json.error.message ? json.error.message : "Gemini API 오류 (" + res.status + ")";
+    throw new Error(msg);
+  }
+  const cand = json && json.candidates && json.candidates[0];
+  const parts = cand && cand.content && cand.content.parts || [];
+  const text = parts.map((p) => p.text || "").join("");
+  const parsed = parseLooseJSON(text);
+  if (!parsed) throw new Error("AI 응답 형식 오류");
+  return parsed;
+}
+
+async function requestReply(userText) {
+  if (S.mode === "demo") {
+    await sleep(420 + Math.random() * 480);
+    return demoReply(userText);
+  }
+  const payload = {
+    action: "chat",
+    scenario: {
+      id: S.scenario.id, title: S.scenario.title, who: S.scenario.who, role: S.scenario.role,
+      situation: S.scenario.situation, mission: S.scenario.mission, trait: S.custom.trait || ""
+    },
+    history: historyForPrompt(),
+    connection: S.connection,
+    stage: currentStageKey(),
+    message: userText
+  };
+  let data;
+  if (S.mode === "service") data = await postApps(payload);
+  else {
+    const contents = historyForPrompt().map((h) => ({ role: h.role, parts: [{ text: h.text }] }));
+    contents.push({ role: "user", parts: [{ text: userText }] });
+    data = await geminiDirect(contents, systemPromptForPersona());
+  }
+  const conn = clamp(parseInt(data.connection, 10) || S.connection, 5, 100);
+  const st = ["U", "A", "C", "E"].indexOf(String(data.stage || "").toUpperCase());
+  return {
+    reply: String(data.reply || "…").trim(),
+    connection: conn,
+    stage: STAGE_META[st >= 0 ? st : S.stageIndex].k,
+    signal: data.signal || "",
+    delta: conn - S.connection
+  };
+}
+
+async function requestRemoteReport(local) {
+  const payload = {
+    action: "report",
+    scenario: { id: S.scenario.id, title: S.scenario.title, who: S.scenario.who, role: S.scenario.role, mission: S.scenario.mission },
+    trainee: S.trainee,
+    transcript: S.messages.map((m) => ({ role: m.role, text: m.text })),
+    metrics: {
+      connectionStart: S.startConnection, connectionEnd: S.connection,
+      scores: local.scores, openRatio: local.openRatio, empathyCount: local.empathyCount,
+      turns: local.turns, reached: local.reachedKey, duration: local.durationText
+    }
+  };
+  if (S.mode === "service") return postApps(payload);
+  const contents = [{
+    role: "user",
+    parts: [{ text: "[시나리오] " + S.scenario.title + " / " + S.scenario.who + "\n[지표] " + JSON.stringify(payload.metrics) + "\n[대화 기록]\n" + S.messages.map((m) => (m.role === "leader" ? "리더: " : "직원: ") + m.text).join("\n") }]
+  }];
+  return geminiDirect(contents, systemPromptForReport());
+}
+
+/* ============================================================
+   8. 지표 · 리포트 생성
+   ============================================================ */
+function computeMetrics() {
+  const leaders = S.messages.filter((m) => m.role === "leader");
+  const metas = leaders.map((m) => m.meta || {});
+  const allText = leaders.map((m) => m.text).join(" ");
+  const qs = metas.filter((x) => x.hasQ);
+  const openQ = qs.filter((x) => x.open).length;
+  const closedQ = qs.length - openQ;
+  const empathy = metas.reduce((s, x) => s + (x.empathy || 0), 0);
+  const directive = metas.reduce((s, x) => s + (x.directive || 0), 0);
+  const aware = metas.filter((x) => x.aware).length;
+  const choice = metas.filter((x) => x.choice).length;
+  const exec = metas.filter((x) => x.exec).length;
+  const em = countOccurrences(allText, LEX.empathy);
+  const negWords = ["힘들", "속상", "걱정", "부담", "답답", "불안", "외로", "억울", "서운", "무섭", "두렵", "안타깝"];
+  const freq = {};
+  em.words.forEach((w) => { freq[w] = (freq[w] || 0) + 1; });
+  const emotionWords = Object.keys(freq).map((w) => ({ w: w, n: freq[w], neg: negWords.some((x) => w.indexOf(x) >= 0) }))
+    .sort((a, b) => b.n - a.n).slice(0, 6);
+  return {
+    turns: leaders.length,
+    questions: qs.length, openQ: openQ, closedQ: closedQ,
+    openRatio: qs.length ? Math.round((openQ / qs.length) * 100) : 0,
+    empathyCount: empathy, directiveCount: directive,
+    awareTurns: aware, choiceTurns: choice, execTurns: exec,
+    emotionWords: emotionWords, allText: allText
+  };
+}
+
+function scoreAll(m) {
+  const u = clamp(Math.round(S.connection - m.directiveCount * 2 + Math.min(6, m.empathyCount * 1.5)), 5, 100);
+  const a = clamp(Math.round(16 + m.awareTurns * 15 + m.openQ * 5 + Math.min(8, m.empathyCount * 1.6) - m.directiveCount * 3), 5, 100);
+  const c = clamp(Math.round(12 + m.choiceTurns * 22 + m.openQ * 2 + (m.turns >= 6 ? 6 : 0) - m.directiveCount * 4), 5, 100);
+  const e = clamp(Math.round(8 + m.execTurns * 26 + (m.choiceTurns ? 6 : 0) + (m.turns >= 8 ? 4 : 0) - (m.turns < 3 ? 12 : 0)), 5, 100);
+  return { u: u, a: a, c: c, e: e };
+}
+
+function pickStrengths(m, scores) {
+  const out = [];
+  if (m.empathyCount >= 3) out.push("감정을 먼저 인정하는 공감 화법 — 상대가 \u2018이 사람은 들어준다\u2019고 느끼게 했습니다.");
+  if (m.questions >= 3 && m.openRatio >= 60) out.push("열린 질문으로 대화를 여는 힘 — 대답을 막지 않고 생각할 공간을 남겼습니다.");
+  if (S.connection - S.startConnection >= 15) out.push("낮은 연결에서 시작해도 라포를 끌어올린 회복력 — 끝까지 관계를 놓지 않았습니다.");
+  if (m.choiceTurns >= 1) out.push("답을 주지 않고 선택을 넘긴 태도 — 상대가 스스로 고르는 경험을 만들었습니다.");
+  if (m.execTurns >= 1) out.push("추상적인 다짐이 아니라 첫 실행까지 연결한 마무리 — 면담이 약속으로 끝났습니다.");
+  if (m.directiveCount === 0 && m.turns >= 3) out.push("지시·훈계 없이 대화를 유지한 절제 — 평가받는다는 느낌을 주지 않았습니다.");
+  if (out.length < 2) out.push("끝까지 대화를 포기하지 않은 태도 — 어색한 순간에도 자리를 지켰습니다.");
+  if (out.length < 2) out.push("상대의 말을 중간에 끊지 않은 경청 — 최소한의 안전감은 만들어졌습니다.");
+  return out.slice(0, 2);
+}
+
+function pickWeaknesses(m, scores) {
+  const out = [];
+  if (scores.u < 60) out.push("연결이 충분히 형성되기 전에 결론으로 향했습니다. 첫 2~3턴은 문제 해결이 아니라 사람에게 쓰는 시간입니다.");
+  if (scores.a < 55) out.push("감정과 상황을 충분히 탐색하지 않은 채 다음 단계로 넘어갔습니다. \u2018왜\u2019보다 \u2018어떻게\u2019, \u2018언제부터\u2019를 물어보세요.");
+  if (scores.c < 55) out.push("대안을 상대가 말하게 하기보다 리더가 정리해 버렸습니다. \u2018해볼 수 있는 것 두 가지만\u2019로 선택지를 넘겨보세요.");
+  if (scores.e < 55) out.push("구체적인 실행 약속 없이 면담이 끝났습니다. 무엇을, 언제까지, 어떻게 도울지 한 문장이 필요합니다.");
+  if (m.directiveCount > 0) out.push("지시·평가성 표현이 연결을 끊었습니다. 같은 내용도 \u2018해야 해요\u2019가 아니라 \u2018어떻게 하고 싶으세요\u2019로 바꿔보세요.");
+  if (m.questions > 0 && m.openRatio < 50) out.push("닫힌 질문 비중이 높아 대화가 짧아졌습니다. 예/아니오로 끝나는 질문은 한 번 더 열어보세요.");
+  if (m.empathyCount === 0) out.push("공감어 없이 문제 확인부터 시작했습니다. \u2018힘들었겠다\u2019 한마디가 첫 문을 엽니다.");
+  if (out.length < 2) out.push("상대가 꺼낸 감정 단어를 되돌려주지 않았습니다. \u2018지금 부담이 크시군요\u2019처럼 그대로 돌려주면 더 열립니다.");
+  if (out.length < 2) out.push("면담의 목적을 초반에 충분히 안내하지 않아 긴장이 오래 남았습니다.");
+  return out.slice(0, 2);
+}
+
+function whyForTurn(meta) {
+  if (!meta) return "대화의 흐름을 이어가지 못했습니다.";
+  if (meta.directive > 0) return "지시·평가 표현이 먼저 나와 상대가 방어적으로 닫혔습니다.";
+  if (meta.solution > 0 && (meta.stageIdx || 0) < 2) return "알아차림 전에 해결책을 제시해, 상대가 스스로 생각할 여지를 빼앗았습니다.";
+  if (meta.isClosedQ) return "닫힌 질문이라 대답이 한 문장으로 끝나고 대화가 이어지지 않았습니다.";
+  if (!meta.hasQ && !meta.empathy) return "짧은 확인만으로 끝나 상대가 말할 거리를 받지 못했습니다.";
+  return "연결이 낮은 상태에서 다음 단계로 넘어가려 해 상대가 따라오지 못했습니다.";
+}
+
+function buildLocalReport() {
+  const m = computeMetrics();
+  const scn = S.scenario || CUSTOM_TEMPLATE;
+  const scores = scoreAll(m);
+  const diff = S.connection - S.startConnection;
+  const duration = S.startedAt ? Date.now() - S.startedAt : 0;
+  const reached = S.maxStage;
+  const leaders = S.messages.filter((x) => x.role === "leader");
+  const ranked = leaders.map((x) => ({ msg: x, d: x.meta && typeof x.meta.delta === "number" ? x.meta.delta : 0 }))
+    .sort((a, b) => b.d - a.d);
+  const best = ranked[0];
+  let worstRaw = ranked.slice().reverse().filter((x) => x !== best && x.d <= 3).slice(0, 3);
+  if (!worstRaw.length && ranked.length > 1) worstRaw = [ranked[ranked.length - 1]];
+  const momentFor = (x) => {
+    const st = (x.msg.meta && x.msg.meta.stageIdx != null) ? x.msg.meta.stageIdx : 0;
+    const key = STAGE_META[st].k;
+    const lib = scn.rescript || RESCRIPT_GENERIC;
+    return { quote: x.msg.text, why: whyForTurn(x.msg.meta), better: lib[key] || RESCRIPT_GENERIC[key] };
+  };
+  const moments = worstRaw.map(momentFor);
+  const stagePhrase = [
+    "대화는 연결 단계에 머물렀습니다. 질문보다 확인이 많았고, 상대는 끝까지 마음을 열지 않았습니다.",
+    "알아차림까지는 들어갔지만, 선택과 실행으로 이어지지는 못했습니다.",
+    "상대가 스스로 대안을 말하는 지점까지 갔습니다. 실행 약속만 더하면 좋은 면담이 됩니다.",
+    "선택을 실행 약속으로 마무리했습니다. 오늘 면담의 구조가 끝까지 완성되었습니다."
+  ][reached];
+  const diffPhrase = diff > 0 ? (diff + "점 올랐습니다") : diff < 0 ? ((-diff) + "점 내렸습니다") : "거의 그대로였습니다";
+  const summary = [
+    (S.anon ? "교육생" : (S.trainee.name || "교육생")) + "님은 " + scn.title + " 상황에서 " + m.turns + "번 말하며 " + fmtDur(duration) + "간 면담을 이끌었습니다.",
+    "연결 지수는 " + S.startConnection + "에서 " + S.connection + "로 " + diffPhrase + ".",
+    stagePhrase,
+    m.empathyCount > 0 ? "공감 표현은 " + m.empathyCount + "회, 질문은 " + m.questions + "회(열린 질문 " + m.openRatio + "%) 사용했습니다." : "공감 표현 없이 질문 " + m.questions + "회로 대화를 이끌었습니다.",
+    scores.e < 55 ? "다음 연습에서는 마지막 1분을 실행 약속에 쓰는 것을 목표로 해보세요." : "이번 구조를 다른 유형의 팀원에게도 그대로 적용해 보세요."
+  ].join(" ");
+  const nextSteps = [];
+  const lowest = Object.keys(scores).sort((a, b) => scores[a] - scores[b])[0];
+  const tips = {
+    u: ["면담 첫 2분은 업무 이야기를 꺼내지 않고 \u2018요즘 어떻게 지내는’는 질문 하나로 시작해 보세요.", "상대가 쓴 감정 단어를 그대로 돌려주는 연습을 하세요. (\u2018답답하시군요\u2019)"],
+    a: ["하루 한 번, 팀원에게 \u2018왜\u2019 대신 \u2018언제부터, 어떤 마음이었어요\u2019를 써보세요.", "질문 후 3초를 기다리는 연습 — 침묵을 견디면 상대가 더 말합니다."],
+    c: ["해결책이 떠올라도 바로 말하지 말고 \u2018본인은 어떻게 하고 싶으세요?\u2019로 넘겨보세요.", "대안을 물을 때는 2~3개를 상대가 직접 말하게 하고, 그중 하나를 고르게 하세요."],
+    e: ["면담 마지막 1분은 \u2018무엇을, 언제까지, 어떻게 도와줄지\u2019 세 문장으로 정리하세요.", "다음 면담 시작 때 지난 약속을 먼저 확인하는 질문을 준비하세요."]
+  };
+  (tips[lowest] || tips.u).forEach((t) => nextSteps.push(t));
+  nextSteps.push("같은 시나리오를 한 번 더 실습하되, 이번에는 최종 연결 지수 70 이상을 목표로 해보세요.");
+
+  return {
+    sessionId: S.sessionId,
+    date: fmtDate(new Date()),
+    name: S.anon ? "익명" : (S.trainee.name || ""),
+    org: S.anon ? "-" : (S.trainee.org || ""),
+    scenarioTitle: scn.title,
+    scenarioWho: scn.who,
+    mode: modeLabel(S.mode),
+    startConnection: S.startConnection,
+    finalConnection: S.connection,
+    diff: diff,
+    turns: m.turns,
+    durationText: fmtDur(duration),
+    scores: scores,
+    openRatio: m.openRatio,
+    openQ: m.openQ,
+    closedQ: m.closedQ,
+    questions: m.questions,
+    empathyCount: m.empathyCount,
+    emotionWords: m.emotionWords,
+    directiveCount: m.directiveCount,
+    reached: reached,
+    reachedKey: STAGE_META[reached].k,
+    reachedName: STAGE_META[reached].kr,
+    summary: summary,
+    strengths: pickStrengths(m, scores),
+    weaknesses: pickWeaknesses(m, scores),
+    moments: moments,
+    best: best ? { quote: best.msg.text, why: best.d > 0 ? "이 발화에서 연결 지수가 +" + best.d + " 올랐습니다. 상대가 반응한 지점입니다." : "가장 반응이 좋았던 발화입니다. 이 표현을 반복해 보세요." } : null,
+    nextSteps: nextSteps,
+    transcript: S.messages.map((x) => ({ role: x.role, text: x.text })),
+    trend: [S.startConnection].concat(S.messages.filter((x) => x.role === "leader").map((x) => (x.meta && x.meta.conn != null ? x.meta.conn : S.connection)))
+  };
+}
+
+function mergeRemoteReport(local, r) {
+  if (!r || typeof r !== "object") return local;
+  const out = Object.assign({}, local);
+  if (typeof r.summary === "string" && r.summary.length > 30) out.summary = r.summary;
+  if (Array.isArray(r.strengths) && r.strengths.length) out.strengths = r.strengths.slice(0, 2).map(String);
+  if (Array.isArray(r.weaknesses) && r.weaknesses.length) out.weaknesses = r.weaknesses.slice(0, 2).map(String);
+  if (Array.isArray(r.nextSteps) && r.nextSteps.length) out.nextSteps = r.nextSteps.slice(0, 3).map(String);
+  if (Array.isArray(r.moments) && r.moments.length) {
+    out.moments = r.moments.slice(0, 3).map((x) => ({ quote: String(x.quote || ""), why: String(x.why || ""), better: String(x.better || "") }));
+  }
+  if (r.best && r.best.quote) out.best = { quote: String(r.best.quote), why: String(r.best.why || "") };
+  return out;
+}
+
+function modeLabel(m) {
+  return m === "service" ? "서비스 운영" : m === "local" ? "로컬 테스트" : "체험 데모";
+}
+
+function reportToText(r) {
+  const L = [];
+  L.push("[U-ACE 코칭 분석 리포트]");
+  L.push("휴먼코칭앤컨설팅 · U-ACE 코칭 모델");
+  L.push("");
+  L.push("교육생: " + (r.name || "-") + " / " + (r.org || "-"));
+  L.push("일시: " + r.date + " · " + r.mode + " 모드");
+  L.push("시나리오: " + r.scenarioTitle + " (" + r.scenarioWho + ")");
+  L.push("대화: " + r.turns + "턴 / " + r.durationText);
+  L.push("");
+  L.push("1. 총평 및 연결 지수");
+  L.push("연결 지수 " + r.startConnection + " → " + r.finalConnection + " (" + (r.diff > 0 ? "+" : "") + r.diff + ")");
+  L.push(r.summary);
+  L.push("");
+  L.push("2. U-ACE 4대 역량");
+  STAGE_META.forEach((s) => {
+    const k = s.k.toLowerCase();
+    L.push("- " + s.k + " " + s.kr + " (" + s.en + "): " + r.scores[k] + "/100");
+  });
+  L.push("도달 단계: " + r.reachedKey + " " + r.reachedName);
+  L.push("");
+  L.push("3. 언어 사용 분석");
+  L.push("- 질문 " + r.questions + "회 (열린 질문 " + r.openQ + " / 닫힌 질문 " + r.closedQ + ", 열린 비율 " + r.openRatio + "%)");
+  L.push("- 감정·공감 단어 " + r.empathyCount + "회" + (r.emotionWords.length ? " (" + r.emotionWords.map((w) => w.w + " " + w.n).join(", ") + ")" : ""));
+  L.push("- 지시·평가 표현 " + r.directiveCount + "회");
+  L.push("");
+  L.push("4. 강점");
+  r.strengths.forEach((s, i) => L.push((i + 1) + ". " + s));
+  L.push("");
+  L.push("5. 보완점");
+  r.weaknesses.forEach((s, i) => L.push((i + 1) + ". " + s));
+  L.push("");
+  L.push("6. 다시 말해보기 (Re-scripting)");
+  r.moments.forEach((m, i) => {
+    L.push("[" + (i + 1) + "] \u201c" + m.quote + "\u201d");
+    L.push("   → " + m.why);
+    L.push("   → 이렇게: " + m.better);
+    L.push("");
+  });
+  if (r.best) { L.push("베스트 모먼트: \u201c" + r.best.quote + "\u201d"); L.push("   → " + r.best.why); L.push(""); }
+  L.push("7. 다음 실습 과제");
+  r.nextSteps.forEach((s, i) => L.push((i + 1) + ". " + s));
+  L.push("");
+  L.push("― " + BRAND.name + " · " + BRAND.site);
+  return L.join("\n");
+}
+
+/* ============================================================
+   9. 화면 1 · 시나리오 선택
+   ============================================================ */
+function renderCases() {
+  const grid = $("#caseGrid");
+  const items = SCENARIOS.map((s) => {
+    return '<button class="case" data-id="' + s.id + '" aria-pressed="false">' +
+      '<span class="tag">' + s.tag + '</span>' +
+      '<span class="ic">' + s.emoji + '</span>' +
+      '<span class="ttl">' + esc(s.title) + '</span>' +
+      '<span class="dsc">' + esc(s.short) + '</span>' +
+      '</button>';
+  }).join("");
+  grid.innerHTML = items +
+    '<button class="case custom" data-id="custom" aria-pressed="false">' +
+      '<span class="tag">' + CUSTOM_TEMPLATE.tag + '</span>' +
+      '<span class="ic">✍️</span>' +
+      '<span class="ttl">리더 직접 설정</span>' +
+      '<span class="dsc">지금 내 팀의 실제 직원과 상황을 그대로 입력</span>' +
+    '</button>';
+  $$(".case", grid).forEach((b) => b.addEventListener("click", () => selectCase(b.dataset.id)));
+}
+
+function selectCase(id) {
+  $$(".case").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"));
+  const isCustom = id === "custom";
+  $("#customForm").classList.toggle("on", isCustom);
+  S.scenario = isCustom ? buildCustomScenario() : SCENARIOS.filter((s) => s.id === id)[0];
+  renderBrief();
+}
+
+function readCustom() {
+  S.custom = {
+    name: $("#cName").value.trim(),
+    role: $("#cRole").value.trim(),
+    trait: $("#cTrait").value.trim(),
+    sit: $("#cSit").value.trim(),
+    goal: $("#cGoal").value.trim()
+  };
+}
+
+function buildCustomScenario() {
+  readCustom();
+  const c = S.custom;
+  return Object.assign({}, CUSTOM_TEMPLATE, {
+    who: c.name ? c.name : "직접 설정한 직원",
+    role: c.role || "직급 미입력",
+    situation: c.sit || "상황이 아직 입력되지 않았습니다. 교육생은 설정된 성향만으로 대화합니다.",
+    mission: c.goal || CUSTOM_TEMPLATE.mission + " " + (c.trait ? "(성향: " + c.trait + ")" : ""),
+    short: c.sit ? c.sit.slice(0, 46) + (c.sit.length > 46 ? "…" : "") : CUSTOM_TEMPLATE.short
+  });
+}
+
+function renderBrief() {
+  const box = $("#briefBox");
+  const scn = S.scenario;
+  if (!scn) {
+    box.innerHTML = '<div class="empty">시나리오를 선택하면<br>브리핑과 코칭 팁이 나타납니다.</div>';
+    return;
+  }
+  if (scn.id === "custom") {
+    readCustom();
+    const c = S.custom;
+    box.innerHTML = '<div class="bh">CASE 04 · 직접 설정</div>' +
+      (c.sit
+        ? '<p><b>' + esc(c.name || "직원") + '</b> <span style="color:var(--muted)">' + esc(c.role || "") + '</span><br>' + esc(c.sit) + '</p>' +
+          (c.trait ? '<p style="font-size:11.8px;color:var(--muted)"><b>성향</b> ' + esc(c.trait) + '</p>' : '') +
+          '<div class="mission"><b>미션</b> ' + esc(c.goal || "그가 스스로 지금을 알아차리고, 부담 없는 참여의 첫걸음을 고르도록 돕습니다.") + '</div>'
+        : '<p class="ph" style="font-size:12px;color:var(--muted)">왼쪽 칸에 <b>성향과 현재 상황</b>을 적어 주세요. 적을수록 대화가 구체적으로 진행됩니다.</p>');
+    return;
+  }
+  box.innerHTML = '<div class="bh">SCENARIO BRIEF · ' + scn.tag + '</div>' +
+    '<p><b>' + esc(scn.who) + '</b> <span style="color:var(--muted)">' + esc(scn.role) + '</span><br>' + esc(scn.situation) + '</p>' +
+    '<div class="mission"><b>미션</b> ' + esc(scn.mission) + '</div>' +
+    '<p style="margin-top:10px;font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.06em">코칭 팁</p><ul>' +
+    scn.tips.map((t) => "<li>" + esc(t) + "</li>").join("") + '</ul>';
+}
+
+/* ============================================================
+   10. 화면 2 · 대화
+   ============================================================ */
+function switchScreen(n) {
+  S.step = n;
+  $$(".screen").forEach((el) => el.classList.remove("active"));
+  $(["#screen-setup", "#screen-chat", "#screen-report"][n - 1]).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startSession(restored) {
+  if (!restored) {
+    if (!S.scenario) { toast("시나리오를 먼저 선택해 주세요.", "bad"); return; }
+    S.trainee.name = $("#tnName").value.trim();
+    S.trainee.org = $("#tnOrg").value.trim();
+    if (!S.trainee.name) { toast("교육생 이름을 입력해 주세요. 리포트에 표시됩니다.", "bad"); $("#tnName").focus(); return; }
+    if (S.scenario.id === "custom") { S.scenario = buildCustomScenario(); }
+    S.messages = [];
+    S.connection = 50; S.startConnection = 50;
+    S.stageIndex = 0; S.maxStage = 0;
+    S.sessionId = uid();
+    S.startedAt = Date.now();
+    S.report = null; S.submitted = false; S.demoCount = {};
+    clearSession();
+    pushPersona(S.scenario.opening, null);
+  }
+  $("#dashWho").textContent = S.scenario.who;
+  $("#dashScn").textContent = S.scenario.title;
+  $("#chatName").textContent = S.scenario.who;
+  $("#chatRole").textContent = S.scenario.role + " · " + S.scenario.title;
+  $("#chatAv").textContent = (S.scenario.who || "직").slice(0, 1);
+  renderCheat();
+  renderChat();
+  updateDash();
+  switchScreen(2);
+  setTimeout(() => $("#chatInput").focus(), 250);
+}
+
+function pushPersona(text, meta) {
+  S.messages.push({ role: "persona", text: text, meta: meta || null, ts: Date.now(), conn: S.connection });
+}
+
+function renderChat() {
+  const log = $("#chatLog");
+  log.innerHTML = "";
+  S.messages.forEach((m) => log.appendChild(messageEl(m)));
+  log.scrollTop = log.scrollHeight;
+}
+
+function messageEl(m) {
+  if (m.role === "note") {
+    const note = document.createElement("div");
+    note.className = "sys-note";
+    note.textContent = m.text;
+    return note;
+  }
+  const wrap = document.createElement("div");
+  wrap.className = "msg " + (m.role === "leader" ? "leader" : "persona");
+  const initial = m.role === "leader" ? "나" : (S.scenario ? (S.scenario.who || "직").slice(0, 1) : "직");
+  let meta = "";
+  if (m.role === "leader" && m.meta) {
+    const st = STAGE_META[m.meta.stageIdx != null ? m.meta.stageIdx : 0];
+    meta += '<span class="tag-s ' + st.k.toLowerCase() + '">' + st.k + ' ' + st.kr + '</span>';
+    if (m.meta.delta != null && m.meta.delta !== 0) {
+      meta += '<span class="tag-s ' + (m.meta.delta > 0 ? "up" : "dn") + '">' + (m.meta.delta > 0 ? "+" : "") + m.meta.delta + ' 연결</span>';
+    }
+    if (m.meta.fallback) meta += '<span class="tag-s">데모 응답</span>';
+  }
+  wrap.innerHTML = '<div class="av">' + esc(initial) + '</div><div><div class="bub">' + esc(m.text) + '</div>' +
+    (meta ? '<div class="mt">' + meta + '</div>' : '') + '</div>';
+  return wrap;
+}
+
+function addTyping() {
+  const log = $("#chatLog");
+  const t = document.createElement("div");
+  t.className = "msg persona";
+  t.id = "typingRow";
+  t.innerHTML = '<div class="av">' + esc((S.scenario ? S.scenario.who : "직").slice(0, 1)) + '</div><div class="bub typing"><i></i><i></i><i></i></div>';
+  log.appendChild(t);
+  log.scrollTop = log.scrollHeight;
+}
+function removeTyping() { const t = $("#typingRow"); if (t) t.remove(); }
+
+function updateDash() {
+  const g = $("#gaugeFill"), n = $("#gaugeNum");
+  const v = Math.round(S.connection);
+  g.style.width = v + "%";
+  g.classList.remove("low", "mid");
+  if (v < 40) g.classList.add("low"); else if (v < 50) g.classList.add("mid");
+  n.textContent = v;
+  $("#dashTurn").textContent = S.messages.filter((m) => m.role === "leader").length + "턴";
+  $$("#stageBadges .stage-b").forEach((el, i) => {
+    el.classList.toggle("on", i === S.stageIndex);
+    el.classList.toggle("past", i < S.stageIndex);
+    el.classList.toggle("cur", i === S.stageIndex);
+  });
+  $("#dashStage").textContent = STAGE_META[S.stageIndex].k + " · " + STAGE_META[S.stageIndex].kr;
+}
+
+function friendlyError(err) {
+  const raw = String((err && err.message) || "");
+  if (/Failed to fetch|NetworkError|Load failed|ERR_/i.test(raw)) return "서버에 연결하지 못했습니다";
+  if (/시간 초과|timeout/i.test(raw)) return "응답 시간이 초과되었습니다";
+  if (/응답을 해석/.test(raw)) return "서버 응답 형식이 올바르지 않습니다";
+  return raw || "알 수 없는 오류";
+}
+
+async function sendMessage() {
+  if (S.busy) return;
+  const input = $("#chatInput");
+  const text = input.value.trim();
+  if (!text) return;
+  if (text.length > 500) { toast("한 번에 500자까지 가능합니다.", "bad"); return; }
+  S.busy = true;
+  input.value = "";
+  input.style.height = "auto";
+  $("#btnSend").disabled = true;
+  $("#hintBox").classList.remove("on");
+
+  const a = analyzeUtterance(text);
+  const meta = {
+    hasQ: a.hasQ, open: a.isOpenQ, closed: a.isClosedQ,
+    empathy: a.empathy, directive: a.directive, solution: a.solution,
+    choice: a.choice, aware: a.aware, exec: a.exec,
+    stageIdx: S.stageIndex, delta: 0, conn: S.connection
+  };
+  S.messages.push({ role: "leader", text: text, meta: meta, ts: Date.now(), conn: S.connection });
+  const log = $("#chatLog");
+  log.appendChild(messageEl(S.messages[S.messages.length - 1]));
+  log.scrollTop = log.scrollHeight;
+  addTyping();
+
+  const before = S.connection;
+  let res = null, failed = false;
+  try {
+    res = await requestReply(text);
+  } catch (err) {
+    failed = true;
+    removeTyping();
+    S.messages.push({ role: "note", text: "AI 연결 실패: " + friendlyError(err) + " — 이 턴은 데모 응답으로 이어갑니다. ⚙ 설정의 서버 주소를 확인해 주세요." });
+    const log2 = $("#chatLog");
+    log2.appendChild(messageEl(S.messages[S.messages.length - 1]));
+    log2.scrollTop = log2.scrollHeight;
+    res = demoReply(text);
+    res.fallback = true;
+  }
+  removeTyping();
+
+  S.connection = clamp(Math.round(res.connection), 5, 100);
+  const idx = ["U", "A", "C", "E"].indexOf(String(res.stage || "").toUpperCase());
+  if (idx >= 0) S.stageIndex = idx;
+  S.maxStage = Math.max(S.maxStage, S.stageIndex);
+
+  meta.delta = S.connection - before;
+  meta.conn = S.connection;
+  meta.fallback = !!res.fallback;
+  S.messages[S.messages.length - 1].meta = meta;
+
+  pushPersona(res.reply, { signal: res.signal || "" });
+  renderChat();
+  updateDash();
+  saveSession();
+  if (S.tts) speak(res.reply);
+
+  S.busy = false;
+  $("#btnSend").disabled = false;
+  input.focus();
+  if (failed) toast("서버 연결에 실패해 데모 응답으로 진행했습니다. 설정을 확인해 주세요.", "bad");
+}
+
+function setupSpeech() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    $("#btnMic").addEventListener("click", () => toast("이 브라우저는 음성 입력을 지원하지 않습니다. Chrome·Safari(최신)에서 사용해 주세요.", "bad"));
+    return;
+  }
+  const rec = new SR();
+  rec.lang = "ko-KR";
+  rec.interimResults = true;
+  rec.continuous = false;
+  rec.maxAlternatives = 1;
+  S.recognition = rec;
+  const btn = $("#btnMic");
+  const input = $("#chatInput");
+  let base = "";
+  rec.onstart = () => { S.listening = true; btn.classList.add("rec"); base = input.value ? input.value + " " : ""; };
+  rec.onresult = (e) => {
+    let txt = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) txt += e.results[i][0].transcript;
+    input.value = base + txt;
+    input.style.height = "auto";
+    input.style.height = Math.min(132, input.scrollHeight) + "px";
+  };
+  rec.onerror = (e) => {
+    S.listening = false; btn.classList.remove("rec");
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") toast("마이크 권한을 허용해 주세요.", "bad");
+    else if (e.error === "no-speech") toast("음성이 들리지 않았습니다. 다시 말씀해 주세요.");
+    else toast("음성 입력 오류: " + e.error, "bad");
+  };
+  rec.onend = () => {
+    S.listening = false; btn.classList.remove("rec");
+    if (input.value.trim()) input.focus();
+  };
+  btn.addEventListener("click", () => {
+    if (S.listening) { rec.stop(); return; }
+    if (S.busy) return;
+    try { rec.start(); } catch (e) { toast("음성 입력을 시작할 수 없습니다.", "bad"); }
+  });
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const clean = String(text).replace(/\([^)]*\)/g, "").replace(/[*_`]/g, "").trim();
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = "ko-KR"; u.rate = 1.02; u.pitch = 1.0;
+    const v = window.speechSynthesis.getVoices().filter((x) => /ko(-|_)?KR/i.test(x.lang))[0];
+    if (v) u.voice = v;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function showHint() {
+  const box = $("#hintBox");
+  const st = CHEAT_SHEET[S.stageIndex];
+  const scn = S.scenario || {};
+  const nextStage = S.stageIndex === 0 ? "연결을 먼저 확인하세요" : S.stageIndex === 1 ? "감정·이유를 캐물을 차례" : S.stageIndex === 2 ? "대안을 상대가 말하게" : "첫 약속을 정할 차례";
+  const qs = st.qs.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+  box.innerHTML = '<b>지금 단계 · ' + st.k + ' ' + st.name + ' (' + nextStage + ')</b>' +
+    qs.map((q) => "• " + esc(q)).join("<br>") +
+    (scn.tips && scn.tips[0] && S.stageIndex === 0 ? '<div style="margin-top:6px;color:#5D6B0C">TIP. ' + esc(scn.tips[0]) + '</div>' : '');
+  box.classList.add("on");
+}
+
+function renderCheat() {
+  const body = $("#cheatBody");
+  body.innerHTML = CHEAT_SHEET.map((c, i) => {
+    return '<div class="acc ' + c.k.toLowerCase() + (i === 0 ? " open" : "") + '" data-i="' + i + '">' +
+      '<button class="acc-h" aria-expanded="' + (i === 0) + '">' +
+        '<span class="L">' + c.k + '</span>' +
+        '<span class="tt">' + c.name + '<small>' + esc(c.en) + '</small></span>' +
+        '<span class="ar">▼</span>' +
+      '</button>' +
+      '<div class="acc-b">' +
+        '<p class="pp">' + esc(c.purpose) + '</p>' +
+        '<div class="ql">추천 질문</div><ul>' + c.qs.map((q) => "<li>" + esc(q) + "</li>").join("") + '</ul>' +
+        '<div class="avoid"><b>주의</b> ' + esc(c.avoid) + '</div>' +
+      '</div></div>';
+  }).join("");
+  $$(".acc-h", body).forEach((h) => h.addEventListener("click", () => {
+    const acc = h.parentElement;
+    acc.classList.toggle("open");
+    h.setAttribute("aria-expanded", acc.classList.contains("open"));
+  }));
+}
+
+function openCheat() { $("#cheatPanel").classList.add("open"); $("#cheatVeil").classList.add("on"); }
+function closeCheat() { $("#cheatPanel").classList.remove("open"); $("#cheatVeil").classList.remove("on"); }
+
+/* ============================================================
+   11. 화면 3 · 리포트
+   ============================================================ */
+function buildTrendSVG(r) {
+  const vals = (r.trend || []).map((v) => clamp(Number(v) || 0, 0, 100));
+  if (vals.length < 2) vals.push(vals[0] || 50);
+  const W = 620, H = 84, padX = 8, padY = 10;
+  const n = vals.length - 1;
+  const pts = vals.map((v, i) => [padX + (i / n) * (W - padX * 2), padY + (1 - v / 100) * (H - padY * 2)]);
+  const line = pts.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
+  const area = padX + "," + (H - padY) + " " + line + " " + (W - padX) + "," + (H - padY);
+  const dots = pts.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === pts.length - 1 ? 3.4 : 2.2) + '" fill="' + (i === pts.length - 1 ? "#C8DD20" : "#3F8278") + '" stroke="#fff" stroke-width="1.2"/>').join("");
+  const grid = [25, 50, 75].map((g) => '<line x1="' + padX + '" x2="' + (W - padX) + '" y1="' + (padY + (1 - g / 100) * (H - padY * 2)).toFixed(1) + '" y2="' + (padY + (1 - g / 100) * (H - padY * 2)).toFixed(1) + '" stroke="#E8EADD" stroke-width="1" stroke-dasharray="3 5"/>').join("");
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="연결 지수 변화">' +
+    '<defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F8278" stop-opacity=".28"/><stop offset="1" stop-color="#C8DD20" stop-opacity=".02"/></linearGradient></defs>' +
+    grid +
+    '<polygon points="' + area + '" fill="url(#tg)"/>' +
+    '<polyline points="' + line + '" fill="none" stroke="#3F8278" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' +
+    dots + '</svg>';
+}
+
+function scoreNote(v) {
+  return v >= 75 ? "강점" : v >= 60 ? "안정" : v >= 45 ? "보완" : "집중 연습";
+}
+
+function renderReport() {
+  const r = S.report;
+  if (!r) return;
+  const sc = r.scores;
+  const avg = Math.round((sc.u + sc.a + sc.c + sc.e) / 4);
+  const grade = avg >= 85 ? "탁월한 코칭 대화" : avg >= 70 ? "좋은 코칭 대화" : avg >= 55 ? "성장하는 코칭 대화" : "연습이 더 필요한 대화";
+  const diffCls = r.diff > 0 ? "up" : r.diff < 0 ? "dn" : "eq";
+  const diffTxt = (r.diff > 0 ? "▲ +" : r.diff < 0 ? "▼ " : "– ") + Math.abs(r.diff);
+  const notes = {
+    u: "대화 전반의 안전감과 라포", a: "질문을 통한 자기 인식 유도",
+    c: "대안 탐색과 자기 선택", e: "실행 약속과 리더의 지원"
+  };
+
+  const scoreRows = STAGE_META.map((s) => {
+    const k = s.k.toLowerCase();
+    return '<div class="sc ' + k + '">' +
+      '<div class="nm"><i>' + s.k + '</i>' + s.kr + '</div>' +
+      '<div class="bar"><span data-w="' + sc[k] + '"></span></div>' +
+      '<div class="val">' + sc[k] + '</div>' +
+      '<div class="note">' + notes[k] + ' · ' + scoreNote(sc[k]) + '</div>' +
+      '</div>';
+  }).join("");
+
+  const emo = (r.emotionWords || []);
+  const momentHtml = (r.moments || []).length
+    ? r.moments.map((m, i) => '<div class="moment">' +
+        '<div class="qh"><span class="bdg">WORST ' + (i + 1) + '</span>다시 말해보기</div>' +
+        '<p class="quote">\u201c' + esc(m.quote) + '\u201d</p>' +
+        '<p class="why"><b>왜 아쉬웠나</b> · ' + esc(m.why) + '</p>' +
+        '<div class="better"><b>이렇게 말해보세요</b>' + esc(m.better) + '</div></div>').join("")
+    : '<p style="color:var(--muted);font-size:12px">표시할 구간이 없습니다.</p>';
+
+  const bestHtml = r.best ? '<div class="moment best">' +
+    '<div class="qh"><span class="bdg">BEST</span>가장 좋았던 순간</div>' +
+    '<p class="quote">\u201c' + esc(r.best.quote) + '\u201d</p>' +
+    '<p class="why" style="margin:0">' + esc(r.best.why) + '</p></div>' : "";
+
+  const root = $("#reportRoot");
+  root.innerHTML =
+    '<div class="rep-top"><div class="lg">U·A<br>C·E</div>' +
+      '<div class="tt"><h2>U-ACE 코칭 분석 리포트</h2>' +
+      '<div class="sm">' + esc(r.name || "교육생") + ' · ' + esc(r.org || "소속 미입력") + ' · ' + esc(r.scenarioTitle) + '</div></div>' +
+      '<div class="stamp"><b>' + esc(BRAND.name) + '</b>' + esc(r.date) + '<br>' + esc(r.mode) + ' 모드</div></div>' +
+    '<dl class="rep-meta">' +
+      '<div><dt>시나리오</dt><dd>' + esc(r.scenarioTitle) + '</dd></div>' +
+      '<div><dt>대화</dt><dd>' + r.turns + '턴 · ' + esc(r.durationText) + '</dd></div>' +
+      '<div><dt>도달 단계</dt><dd>' + r.reachedKey + ' · ' + esc(r.reachedName) + '</dd></div>' +
+      '<div><dt>종합</dt><dd>' + avg + '점 · ' + esc(grade) + '</dd></div>' +
+    '</dl>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">1</span><h3>총평 및 연결 지수</h3><span class="en">OVERVIEW</span></div>' +
+      '<div class="score-hero"><div class="big"><b>' + r.finalConnection + '</b><span>최종 연결 지수</span><div class="delta ' + diffCls + '">' + diffTxt + ' (시작 ' + r.startConnection + ')</div></div>' +
+      '<div class="txt">' + esc(r.summary) + '</div></div>' +
+      '<div class="trend">' + buildTrendSVG(r) +
+        '<div class="axis"><span>시작 ' + r.startConnection + '</span><span>대화 ' + r.turns + '턴</span><span>최종 ' + r.finalConnection + '</span></div>' +
+        '<div class="cap">연결 지수 추이 — 리더의 말 한 마디마다 오르내린 결을 보세요.</div></div>' +
+    '</section>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">2</span><h3>U-ACE 4대 역량</h3><span class="en">COMPETENCY</span></div>' +
+      '<div class="scores">' + scoreRows + '</div>' +
+    '</section>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">3</span><h3>언어 사용 분석</h3><span class="en">LANGUAGE</span></div>' +
+      '<div class="stats">' +
+        '<div class="stat"><div class="lb">질문 · OPEN QUESTION</div><div class="vv">' + r.openRatio + '<small>% 열린 질문</small></div>' +
+          '<div class="split"><i class="o" style="width:' + r.openRatio + '%"></i><i class="c" style="width:' + (100 - r.openRatio) + '%"></i></div>' +
+          '<div class="dsc">질문 ' + r.questions + '회 중 열린 질문 ' + r.openQ + ' · 닫힌 질문 ' + r.closedQ + '</div></div>' +
+        '<div class="stat"><div class="lb">감정 · 공감 단어</div><div class="vv">' + r.empathyCount + '<small>회 사용</small></div>' +
+          '<div class="wordchips">' + (emo.length ? emo.map((w) => '<span class="wc' + (w.neg ? ' neg' : '') + '">' + esc(w.w) + ' <b>' + w.n + '</b></span>').join("") : '<span style="font-size:11px;color:var(--muted)">사용 없음</span>') + '</div></div>' +
+        '<div class="stat"><div class="lb">지시 · 평가 표현</div><div class="vv">' + r.directiveCount + '<small>회</small></div><div class="dsc">' + (r.directiveCount === 0 ? "지시 없이 대화를 이끌었습니다." : "지시가 많을수록 수동적 순응이 늘어납니다.") + '</div></div>' +
+        '<div class="stat"><div class="lb">단계 도달</div><div class="vv">' + r.reachedKey + '<small> · ' + esc(r.reachedName) + '</small></div><div class="dsc">U → A → C → E 중 어디까지 갔는가</div></div>' +
+      '</div>' +
+    '</section>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">4</span><h3>강점과 보완점</h3><span class="en">STRENGTHS &amp; WEAKNESSES</span></div>' +
+      '<div class="cols">' +
+        '<div class="listcard good"><h4><span class="ic">🌱</span>강점 2가지</h4><ol>' + r.strengths.map((s) => "<li>" + esc(s) + "</li>").join("") + '</ol></div>' +
+        '<div class="listcard bad"><h4><span class="ic">🔧</span>보완할 2가지</h4><ol>' + r.weaknesses.map((s) => "<li>" + esc(s) + "</li>").join("") + '</ol></div>' +
+      '</div>' +
+    '</section>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">5</span><h3>다시 말해보기 · Re-scripting</h3><span class="en">REWRITE</span></div>' +
+      momentHtml + bestHtml +
+    '</section>' +
+    '<section class="sec">' +
+      '<div class="sec-h"><span class="no">6</span><h3>다음 실습 과제</h3><span class="en">NEXT PRACTICE</span></div>' +
+      '<div class="next">' + r.nextSteps.map((s, i) => '<div class="it"><span class="n">' + (i + 1) + '</span><p>' + esc(s) + '</p></div>').join("") + '</div>' +
+    '</section>' +
+    '<div class="rep-actions">' +
+      '<button class="btn primary" id="btnPrint"><span class="k">🖨</span> PDF 저장 / 인쇄</button>' +
+      '<button class="btn lime" id="btnSubmit"><span class="k">📤</span> 구글 시트에 제출</button>' +
+      '<button class="btn ghost" id="btnCopy"><span class="k">📋</span> 리포트 텍스트 복사</button>' +
+      '<span class="grow"></span>' +
+      '<button class="btn ghost" id="btnRetry">같은 시나리오 다시</button>' +
+      '<button class="btn ghost" id="btnHome">처음으로</button>' +
+    '</div>' +
+    '<div class="submit-state" id="submitState"></div>' +
+    '<div class="rep-foot"><span>' + esc(BRAND.name) + ' · ' + esc(BRAND.site) + ' · U-ACE 코칭 모델</span><span>본 리포트는 교육 실습용 분석이며 인사평가 자료가 아닙니다.</span></div>';
+
+  requestAnimationFrame(() => { $$(".sc .bar span", root).forEach((el) => { el.style.width = el.dataset.w + "%"; }); });
+
+  $("#btnPrint").addEventListener("click", () => window.print());
+  $("#btnCopy").addEventListener("click", () => copyReport());
+  $("#btnSubmit").addEventListener("click", () => submitReport(false));
+  $("#btnRetry").addEventListener("click", () => { startSession(false); });
+  $("#btnHome").addEventListener("click", () => { switchScreen(1); renderBrief(); });
+
+  const state = $("#submitState");
+  if (S.submitted) { state.className = "submit-state ok"; state.textContent = "✓ 구글 시트에 제출되었습니다. (제출 시각 " + fmtDate(new Date()) + ")"; }
+  else if (!S.appsUrl) { state.className = "submit-state"; state.textContent = "⚙ 설정에 Apps Script 주소를 넣으면 리포트가 선생님의 구글 시트에 자동 저장됩니다."; }
+  else { state.className = "submit-state"; state.textContent = "리포트를 시트로 보낼 수 있습니다. 개인정보 포함 여부를 확인해 주세요."; }
+}
+
+async function copyReport() {
+  const txt = reportToText(S.report);
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast("리포트 텍스트를 복사했습니다.", "good");
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("리포트 텍스트를 복사했습니다.", "good"); }
+    catch (e2) { toast("복사에 실패했습니다. PDF 저장을 이용해 주세요.", "bad"); }
+    ta.remove();
+  }
+}
+
+async function submitReport(auto) {
+  const r = S.report;
+  if (!r) return;
+  const state = $("#submitState");
+  if (!S.appsUrl) {
+    toast("Apps Script 주소가 없습니다. ⚙ 설정에서 넣어 주세요.", "bad");
+    if (state) { state.className = "submit-state err"; state.textContent = "✗ 제출할 서버 주소가 없습니다."; }
+    return;
+  }
+  if (S.submitted) { toast("이미 제출되었습니다.", "good"); return; }
+  if (state) { state.className = "submit-state"; state.textContent = "제출 중입니다…"; }
+  try {
+    const payload = {
+      action: "saveReport",
+      token: S.token,
+      report: {
+        submittedAt: fmtDate(new Date()),
+        name: S.anon ? "익명" : (S.trainee.name || ""),
+        org: S.anon ? "-" : (S.trainee.org || ""),
+        scenario: S.scenario.title,
+        startConnection: r.startConnection,
+        finalConnection: r.finalConnection,
+        u: r.scores.u, a: r.scores.a, c: r.scores.c, e: r.scores.e,
+        openRatio: r.openRatio,
+        empathyCount: r.empathyCount,
+        summary: r.summary,
+        best: r.best ? r.best.quote : "",
+        fullText: reportToText(r),
+        mode: r.mode,
+        sessionId: r.sessionId
+      }
+    };
+    const data = await postApps(payload);
+    S.submitted = true;
+    if (state) { state.className = "submit-state ok"; state.textContent = "✓ 구글 시트에 제출되었습니다." + (data && data.row ? " (행 " + data.row + ")" : ""); }
+    toast("구글 시트에 리포트를 저장했습니다.", "good");
+  } catch (err) {
+    if (state) { state.className = "submit-state err"; state.textContent = "✗ 제출 실패: " + friendlyError(err); }
+    toast(auto ? "자동 제출 실패 — 수동으로 다시 시도해 주세요." : "제출에 실패했습니다. " + friendlyError(err), "bad");
+  }
+}
+
+/* ============================================================
+   12. 실습 종료 · 리포트 생성
+   ============================================================ */
+function withTimeout(promise, ms) {
+  return Promise.race([
+    promise,
+    new Promise((_, rej) => setTimeout(() => rej(new Error("응답 시간 초과")), ms))
+  ]);
+}
+
+async function endSession() {
+  const turns = S.messages.filter((m) => m.role === "leader").length;
+  if (!turns) { toast("먼저 한 번 이상 말해 보세요.", "bad"); return; }
+  if (turns < 2 && !window.confirm("아직 대화가 짧습니다. 지금 리포트를 만들어도 될까요?")) return;
+  if (S.busy) { toast("응답을 기다리는 중입니다.", "bad"); return; }
+  switchScreen(3);
+  $("#reportRoot").innerHTML = '<div style="padding:64px 20px;text-align:center">' +
+    '<div class="typing" style="justify-content:center;display:flex"><i></i><i></i><i></i></div>' +
+    '<p style="margin-top:14px;font-size:13.5px;color:var(--muted)">대화를 분석해 U-ACE 리포트를 만들고 있습니다…</p>' +
+    '<p style="font-size:11.5px;color:var(--muted-2)">잠시만 기다려 주세요.</p></div>';
+
+  const local = buildLocalReport();
+  let final = local;
+  if (S.mode !== "demo") {
+    try {
+      const remote = await withTimeout(requestRemoteReport(local), 50000);
+      final = mergeRemoteReport(local, remote);
+    } catch (e) {
+      toast("AI 서술을 받지 못해 기본 분석으로 리포트를 만들었습니다.", "bad");
+    }
+  }
+  S.report = final;
+  try { localStorage.setItem(LS_REPORT, JSON.stringify({ at: Date.now(), text: reportToText(final) })); } catch (e) {}
+  renderReport();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (S.autoSubmit && S.mode === "service" && S.appsUrl && !S.submitted) {
+    setTimeout(() => submitReport(true), 600);
+  }
+}
+
+/* ============================================================
+   13. 토스트 · 설정
+   ============================================================ */
+function toast(msg, kind) {
+  const box = $("#toast");
+  const el = document.createElement("div");
+  el.className = "toast" + (kind ? " " + kind : "");
+  el.textContent = msg;
+  box.appendChild(el);
+  requestAnimationFrame(() => el.classList.add("on"));
+  setTimeout(() => { el.classList.remove("on"); setTimeout(() => el.remove(), 300); }, 3400);
+}
+
+let pendingMode = "demo";
+
+function openSettings() {
+  pendingMode = S.mode;
+  $("#cfgUrl").value = S.appsUrl;
+  $("#cfgToken").value = S.token;
+  $("#cfgKey").value = S.apiKey;
+  $("#cfgModel").value = S.model;
+  $("#swAutoSubmit").setAttribute("aria-pressed", String(S.autoSubmit));
+  $("#swTts").setAttribute("aria-pressed", String(S.tts));
+  $("#swAnon").setAttribute("aria-pressed", String(S.anon));
+  syncModeUI(true);
+  $("#settingsModal").classList.add("on");
+}
+function closeSettings() { $("#settingsModal").classList.remove("on"); }
+
+function syncModeUI(inModal) {
+  const m = inModal ? pendingMode : S.mode;
+  $$("#modePick .mode-opt").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  $("#cfgService").classList.toggle("on", m === "service");
+  $("#cfgLocal").classList.toggle("on", m === "local");
+  const chip = $("#modeChip"), txt = $("#modeChipLong");
+  txt.textContent = modeLabel(S.mode) + " 모드";
+  $$("#modeChip .m-short").forEach((el) => { el.textContent = S.mode === "service" ? "서비스" : S.mode === "local" ? "로컬" : "데모"; });
+  chip.classList.toggle("ghost", S.mode === "local");
+  const note = $("#startNote");
+  if (S.mode === "demo") note.textContent = "체험 데모 모드 — API 키 없이 전체 흐름을 실행합니다.";
+  else if (S.mode === "service") note.textContent = S.appsUrl ? "서비스 운영 모드 — Apps Script에 연결되어 있습니다." : "서비스 운영 모드 — ⚙ 설정에서 Apps Script 주소를 넣어 주세요.";
+  else note.textContent = S.apiKey ? "로컬 테스트 모드 — 이 브라우저에서 Gemini를 호출합니다." : "로컬 테스트 모드 — ⚙ 설정에서 Gemini API 키를 넣어 주세요.";
+  $("#envHelp").innerHTML = "<b>현재 설정</b> · " + esc(modeLabel(S.mode)) + " 모드 · 모델 " + esc(S.model) +
+    "<br>서비스 모드에서는 API 키가 Apps Script 속성에만 저장되어 교육생 기기로 전송되지 않습니다. 로컬 테스트 모드의 키는 이 브라우저(localStorage)에만 남습니다.";
+}
+
+function saveSettingsFromModal() {
+  S.mode = pendingMode;
+  S.appsUrl = $("#cfgUrl").value.trim();
+  S.token = $("#cfgToken").value.trim();
+  S.apiKey = $("#cfgKey").value.trim();
+  S.model = $("#cfgModel").value;
+  S.autoSubmit = $("#swAutoSubmit").getAttribute("aria-pressed") === "true";
+  S.tts = $("#swTts").getAttribute("aria-pressed") === "true";
+  S.anon = $("#swAnon").getAttribute("aria-pressed") === "true";
+  if (S.mode === "service" && S.appsUrl && !/^https:\/\/script\.google\.com\//.test(S.appsUrl)) {
+    toast("Apps Script 주소는 https://script.google.com/.../exec 형식이어야 합니다.", "bad");
+    return;
+  }
+  saveSettings();
+  syncModeUI(false);
+  closeSettings();
+  toast("설정을 저장했습니다.", "good");
+}
+
+/* ============================================================
+   14. 이어하기 · 초기화
+   ============================================================ */
+let resumeData = null;
+
+function checkResume() {
+  try {
+    const d = JSON.parse(localStorage.getItem(LS_SESSION) || "null");
+    if (!d || !d.messages || d.messages.length < 2) return;
+    resumeData = d;
+    $("#resumeWho").textContent = (d.trainee && d.trainee.name ? d.trainee.name + "님 · " : "") +
+      (d.messages.filter((m) => m.role === "leader").length) + "턴 · " + fmtDate(new Date(d.at || Date.now()));
+    $("#resumeBanner").classList.add("on");
+  } catch (e) {}
+}
+
+function resumeSession() {
+  const d = resumeData;
+  if (!d) return;
+  const scn = SCENARIOS.filter((s) => s.id === d.scenarioId)[0];
+  if (scn) {
+    S.scenario = scn;
+    $$(".case").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === scn.id)));
+    $("#customForm").classList.remove("on");
+  } else {
+    S.custom = d.custom || S.custom;
+    $("#cName").value = S.custom.name || "";
+    $("#cRole").value = S.custom.role || "";
+    $("#cTrait").value = S.custom.trait || "";
+    $("#cSit").value = S.custom.sit || "";
+    $("#cGoal").value = S.custom.goal || "";
+    S.scenario = buildCustomScenario();
+    $("#customForm").classList.add("on");
+    $$(".case").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === "custom")));
+  }
+  S.trainee = d.trainee || S.trainee;
+  $("#tnName").value = S.trainee.name || "";
+  $("#tnOrg").value = S.trainee.org || "";
+  S.messages = d.messages || [];
+  S.connection = d.connection || 50;
+  S.startConnection = d.startConnection || 50;
+  S.stageIndex = d.stageIndex || 0;
+  S.maxStage = d.maxStage || S.stageIndex;
+  S.startedAt = d.startedAt || Date.now();
+  S.sessionId = d.sessionId || uid();
+  S.report = null; S.submitted = false; S.demoCount = {};
+  $("#resumeBanner").classList.remove("on");
+  startSession(true);
+  toast("저장된 실습을 이어서 시작합니다.", "good");
+}
+
+function discardResume() {
+  resumeData = null;
+  $("#resumeBanner").classList.remove("on");
+  clearSession();
+  toast("새로 시작합니다.");
+}
+
+/* ============================================================
+   15. 이벤트 연결 · 시작
+   ============================================================ */
+function bindEvents() {
+  $("#btnSettings").addEventListener("click", openSettings);
+  $$("#settingsModal [data-close]").forEach((el) => el.addEventListener("click", closeSettings));
+  $("#btnCfgSave").addEventListener("click", saveSettingsFromModal);
+  $("#btnCfgReset").addEventListener("click", () => {
+    if (!window.confirm("설정을 초기화할까요? 저장된 키·주소가 지워집니다.")) return;
+    S.mode = "demo"; S.appsUrl = ""; S.token = ""; S.apiKey = ""; S.model = "gemini-2.5-flash";
+    S.autoSubmit = true; S.tts = false; S.anon = false;
+    saveSettings();
+    openSettings();
+    toast("초기화했습니다.");
+  });
+  $$("#modePick .mode-opt").forEach((b) => b.addEventListener("click", () => {
+    pendingMode = b.dataset.mode;
+    syncModeUI(true);
+  }));
+  ["#swAutoSubmit", "#swTts", "#swAnon"].forEach((sel) => {
+    $(sel).addEventListener("click", () => {
+      const el = $(sel);
+      el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true"));
+    });
+  });
+
+  $("#btnStart").addEventListener("click", () => startSession(false));
+  $("#btnResume").addEventListener("click", resumeSession);
+  $("#btnDiscard").addEventListener("click", discardResume);
+
+  $("#btnSend").addEventListener("click", sendMessage);
+  const ta = $("#chatInput");
+  ta.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+  });
+  ta.addEventListener("input", () => {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(132, ta.scrollHeight) + "px";
+  });
+  $("#btnHint").addEventListener("click", showHint);
+  $("#btnEnd").addEventListener("click", endSession);
+  $("#btnCheatMobile").addEventListener("click", openCheat);
+  $("#cheatFab").addEventListener("click", openCheat);
+  $("#btnCheatClose").addEventListener("click", closeCheat);
+  $("#cheatVeil").addEventListener("click", closeCheat);
+  $("#btnTts").addEventListener("click", () => {
+    S.tts = !S.tts;
+    $("#btnTts").classList.toggle("on", S.tts);
+    saveSettings();
+    if (S.tts) toast("상대방 말을 소리로 듣습니다.", "good");
+    else { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  });
+  ["#cName", "#cRole", "#cTrait", "#cSit", "#cGoal"].forEach((sel) => {
+    $(sel).addEventListener("input", () => { if (S.scenario && S.scenario.id === "custom") { S.scenario = buildCustomScenario(); renderBrief(); } });
+  });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && S.step === 2) saveSession(); });
+  window.addEventListener("beforeunload", () => { if (S.step === 2) saveSession(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { closeSettings(); closeCheat(); }
+  });
+}
+
+function init() {
+  loadSettings();
+  renderCases();
+  renderBrief();
+  bindEvents();
+  syncModeUI(false);
+  $("#btnTts").classList.toggle("on", S.tts);
+  $("#autoSaveNote").textContent = S.autoSubmit ? "자동 저장 켜짐" : "자동 저장 꺼짐";
+  setupSpeech();
+  checkResume();
+  if (S.mode === "service" && S.appsUrl) {
+    $("#startNote").textContent = "서비스 운영 모드 — Apps Script에 연결되어 있습니다.";
+  }
+}
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+else init();
+</script>
+</body>
+</html>
